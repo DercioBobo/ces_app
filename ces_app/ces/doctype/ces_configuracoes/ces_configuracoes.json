@@ -28,6 +28,7 @@
   "percentagem_multa",
   "col_multa",
   "item_multa",
+  "dias_submeter_apos_multa",
   "sec_leituras",
   "dias_verificacao_leitura",
   "col_leituras",
@@ -203,6 +204,13 @@
    "reqd": 1
   },
   {
+   "default": "30",
+   "fieldname": "dias_submeter_apos_multa",
+   "fieldtype": "Int",
+   "label": "Submeter factura N dias após a multa",
+   "description": "As facturas em rascunho com multa são submetidas automaticamente N dias depois da multa ser aplicada. 0 = desligado."
+  },
+  {
    "fieldname": "sec_leituras",
    "fieldtype": "Section Break",
    "label": "Leituras"
@@ -273,7 +281,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-05 10:00:00.000000",
+ "modified": "2026-12-07 10:00:00.000000",
  "module": "CeS",
  "name": "CeS Configuracoes",
  "owner": "Administrator",

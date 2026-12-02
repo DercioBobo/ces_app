@@ -5,11 +5,15 @@
 
 Replaces Server Scripts "Aplicar multa" (daily scheduler) and
 "aplicar_multa_manual" (API).
+
+Invoices stay in draft until the fine can be added, so everything goes on the
+same invoice. N days after the fine was applied (CeS Configuracoes,
+"dias_submeter_apos_multa") the invoice is submitted automatically.
 """
 
 import frappe
 from frappe import _
-from frappe.utils import flt, getdate, nowdate
+from frappe.utils import add_days, cint, flt, getdate, nowdate
 
 from ces_app.ces.doctype.ces_configuracoes.ces_configuracoes import get_config
 
@@ -96,3 +100,89 @@ def aplicar_multa_manual(sales_invoice):
 	doc.submit()
 
 	return {"sucesso": True, "valor_multa": valor_multa}
+
+
+# ------------------------------------------------------------------ automatic submission
+
+JOB_SUBMISSAO = "ces_submeter_facturas_com_multa"
+
+
+def _facturas_para_submeter(dias):
+	return frappe.get_all(
+		"Sales Invoice",
+		filters={
+			"docstatus": 0,
+			"custom_multa_aplicada": 1,
+			"custom_data_aplicacao_multa": ["<=", add_days(nowdate(), -dias)],
+		},
+		pluck="name",
+		order_by="custom_data_aplicacao_multa asc, posting_date asc",
+	)
+
+
+def agendar_submissao_facturas_com_multa():
+	"""Daily scheduler (and the backlog patch): queue the submission on the long queue,
+	so a big backlog is not cut off by the short timeout of scheduled jobs."""
+	from frappe.utils.background_jobs import is_job_enqueued
+
+	dias = cint(get_config().dias_submeter_apos_multa)
+	if dias <= 0 or is_job_enqueued(JOB_SUBMISSAO):
+		return
+	if not _facturas_para_submeter(dias):
+		return
+
+	frappe.enqueue(
+		"ces_app.multa.submeter_facturas_com_multa",
+		queue="long",
+		timeout=4 * 3600,
+		job_id=JOB_SUBMISSAO,
+		enqueue_after_commit=True,
+	)
+
+
+def submeter_facturas_com_multa():
+	"""Submit fined draft invoices whose fine was applied at least N days ago.
+
+	Each invoice is committed on its own; failures are logged (Error Log) and
+	retried the next day. A summary is written to the Error Log only when some fail.
+	"""
+	dias = cint(get_config().dias_submeter_apos_multa)
+	if dias <= 0:
+		return
+
+	submetidas, erros = 0, []
+	for nome in _facturas_para_submeter(dias):
+		try:
+			doc = frappe.get_doc("Sales Invoice", nome)
+			if doc.docstatus != 0:
+				continue
+			doc.flags.ignore_permissions = True
+			doc.submit()
+			frappe.db.commit()
+			submetidas += 1
+		except Exception as e:
+			frappe.db.rollback()
+			erros.append(f"{nome}: {e}")
+			frappe.log_error(title=f"Submeter factura com multa - {nome}", message=frappe.get_traceback())
+
+	if erros:
+		frappe.log_error(
+			title=f"Submissão automática: {submetidas} submetidas, {len(erros)} com erro",
+			message="\n".join(erros),
+		)
+
+
+def preencher_datas_de_multa():
+	"""Old fined invoices without the fine date (e.g. from the old UI scripts):
+	use the day after the due date, which is when the daily job applies the fine."""
+	nomes = frappe.get_all(
+		"Sales Invoice",
+		filters={"docstatus": 0, "custom_multa_aplicada": 1, "custom_data_aplicacao_multa": ["is", "not set"]},
+		fields=["name", "due_date", "posting_date"],
+	)
+	for f in nomes:
+		data = add_days(f.due_date, 1) if f.due_date else f.posting_date
+		frappe.db.set_value(
+			"Sales Invoice", f.name, "custom_data_aplicacao_multa", data, update_modified=False
+		)
+	frappe.db.commit()

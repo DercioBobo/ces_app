@@ -36,6 +36,7 @@ doc_events = {
 scheduler_events = {
 	"daily": [
 		"ces_app.multa.aplicar_multas_vencidas",
+		"ces_app.multa.agendar_submissao_facturas_com_multa",
 	],
 }
 

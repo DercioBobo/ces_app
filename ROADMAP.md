@@ -21,6 +21,8 @@ ideas for later. Tick items as they are finished.
       thresholds in CeS Configuracoes
 - [x] **Histórico CeS** on the Customer form — debt, overdue, average consumption, chart,
       last readings, invoices, payments and fines
+- [x] **Painel do Gestor** (`/app/painel-ces`) — month by month: to-do list, readings progress,
+      billed vs collected, debts (aging, by unit, top debtors), alerts, readers, billing runs
 
 ## To check on the server
 
@@ -40,6 +42,8 @@ ideas for later. Tick items as they are finished.
 - [ ] Open **Alertas de Consumo** for last month and check the alerts make sense; tune the
       thresholds in CeS Configuracoes → Alertas de Consumo
 - [ ] Open a few customers and check the **Histórico CeS** panel (debt, invoices, payments, chart)
+- [ ] Open the **Painel do Gestor** for the last few months and compare the totals with the
+      existing reports (Valor Faturado, Dividas, Cobranças do mês)
 
 ## Open decisions
 
