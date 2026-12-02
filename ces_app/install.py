@@ -138,7 +138,39 @@ def after_install():
 	from ces_app.ces.doctype.ces_configuracoes.ces_configuracoes import set_defaults
 
 	set_defaults()
+	create_role_profiles()
 	disable_old_ui_scripts()
+
+
+# Role Profiles bundle the CeS roles with the ERPNext roles each job needs.
+ROLE_PROFILES = {
+	"CeS Leitor": ["CeS Leitor"],
+	"CeS Faturação": ["CeS Faturação", "Accounts User"],
+	"CeS Gestor": ["CeS Gestor", "CeS Faturação", "CeS Leitor", "Accounts User"],
+}
+
+
+def create_role_profiles():
+	"""Create the CeS Role Profiles once, only if missing; existing ones are never touched.
+
+	Written directly (db_insert) on purpose: saving a Role Profile normally locks it
+	and queues a background job, which made fixture re-imports fail on migrate.
+	Nobody has these profiles yet when they are created, so that job has nothing to do.
+	"""
+	for name, roles in ROLE_PROFILES.items():
+		if frappe.db.exists("Role Profile", name):
+			continue
+		profile = frappe.new_doc("Role Profile")
+		profile.role_profile = name
+		profile.name = name
+		for role in roles:
+			if frappe.db.exists("Role", role):
+				profile.append("roles", {"role": role})
+		profile.db_insert()
+		for row in profile.roles:
+			row.db_insert()
+
+	frappe.db.commit()
 
 
 def disable_old_ui_scripts():

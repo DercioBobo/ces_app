@@ -56,9 +56,9 @@ fixtures = [
 	{"dt": "Print Format", "filters": _ces},
 	{"dt": "Report", "filters": _ces},
 	# Roles: CeS Leitor (readings), CeS Faturação (billing), CeS Gestor (everything + settings).
-	# Role Profiles bundle them with the ERPNext roles each job needs.
+	# Role Profiles are NOT fixtures: saving one locks it and queues a job, so
+	# re-importing them on every migrate fails. See ces_app.install.create_role_profiles.
 	{"dt": "Role", "filters": [["name", "in", ["CeS Leitor", "CeS Faturação", "CeS Gestor"]]]},
-	{"dt": "Role Profile", "filters": [["name", "in", ["CeS Leitor", "CeS Faturação", "CeS Gestor"]]]},
 	# Role Permission Manager changes (Custom DocPerm has no module field)
 	{
 		"dt": "Custom DocPerm",
