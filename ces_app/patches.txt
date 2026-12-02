@@ -1,5 +1,6 @@
 [pre_model_sync]
 # Patches added in this section will be executed before doctypes are migrated
+ces_app.patches.fill_empty_numeric_columns
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated

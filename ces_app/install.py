@@ -1,4 +1,9 @@
+import json
+import os
+
 import frappe
+
+NUMERIC_FIELDTYPES = ("Int", "Check", "Float", "Currency", "Percent")
 
 # UI scripts whose logic now lives in this app's code.
 # They are disabled (not deleted) on install, so they can be re-enabled if needed.
@@ -41,8 +46,42 @@ def before_install():
 	frappe.cache.delete_value(["app_modules", "installed_app_modules"])
 	frappe.setup_module_map()
 
+	fill_empty_numeric_columns()
+
 	if frappe.db.exists("Module Def", "CeS") and frappe.db.get_value("Module Def", "CeS", "app_name") != "ces_app":
 		frappe.db.delete("Module Def", {"name": "CeS"})
+
+
+def fill_empty_numeric_columns():
+	"""Set NULL / empty values to 0 in numeric columns of tables that already exist.
+
+	The UI-made DocTypes left some numeric columns nullable with NULLs in them.
+	App DocTypes use `NOT NULL DEFAULT 0`, and MariaDB refuses that ALTER
+	("Data truncated") while NULLs remain. Only NULL/blank values are touched.
+	"""
+	doctype_dir = frappe.get_app_path("ces_app", "ces", "doctype")
+
+	for folder in sorted(os.listdir(doctype_dir)):
+		path = os.path.join(doctype_dir, folder, f"{folder}.json")
+		if not os.path.exists(path):
+			continue
+
+		with open(path, encoding="utf-8") as f:
+			meta = json.load(f)
+
+		if meta.get("issingle") or not frappe.db.table_exists(meta["name"]):
+			continue
+
+		columns = set(frappe.db.get_table_columns(meta["name"]))
+		for df in meta.get("fields", []):
+			fieldname = df.get("fieldname")
+			if df.get("fieldtype") in NUMERIC_FIELDTYPES and fieldname in columns:
+				frappe.db.sql(
+					f"""UPDATE `tab{meta['name']}` SET `{fieldname}` = 0
+					WHERE `{fieldname}` IS NULL OR TRIM(CAST(`{fieldname}` AS CHAR)) = ''"""
+				)
+
+	frappe.db.commit()
 
 
 def after_install():
