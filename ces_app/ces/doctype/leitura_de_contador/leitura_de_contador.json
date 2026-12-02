@@ -20,6 +20,7 @@
   "valor_a_estimar",
   "nova_leitura",
   "diferenca_das_leituras",
+  "foto_do_contador",
   "section_break_kyjo",
   "naming_series",
   "amended_from"
@@ -118,6 +119,12 @@
    "read_only": 1
   },
   {
+   "fieldname": "foto_do_contador",
+   "fieldtype": "Attach Image",
+   "label": "Foto do Contador",
+   "no_copy": 1
+  },
+  {
    "fieldname": "section_break_kyjo",
    "fieldtype": "Section Break"
   },
@@ -144,7 +151,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-03 10:00:00.000000",
+ "modified": "2026-12-03 12:00:00.000000",
  "module": "CeS",
  "name": "Leitura De Contador",
  "naming_rule": "By \"Naming Series\" field",
@@ -201,5 +208,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1
+ "track_changes": 1,
+ "image_field": "foto_do_contador"
 }

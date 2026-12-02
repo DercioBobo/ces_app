@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5cab">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leituras">
+<title>Leituras · CeS</title>
+<script>window.frappe = window.frappe || {};</script>
+<!-- csrf_token -->
+{% raw %}
+<style>
+:root {
+	--azul: #0b5cab; --azul-claro: #e8f1fb; --verde: #1a7f37; --verde-claro: #e6f4ea;
+	--laranja: #b35900; --laranja-claro: #fff1e0; --vermelho: #c62828; --vermelho-claro: #fdecea;
+	--texto: #1d2733; --cinza: #6b7785; --linha: #e3e7ec; --fundo: #f4f6f8;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--fundo); color: var(--texto);
+	font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+.oculto { display: none !important; }
+
+header { position: sticky; top: 0; z-index: 10; background: var(--azul); color: #fff;
+	padding: 10px 14px calc(10px) 14px; padding-top: calc(10px + env(safe-area-inset-top)); }
+.topo { display: flex; align-items: center; gap: 10px; }
+.topo h1 { font-size: 19px; margin: 0; flex: 1; }
+.topo .user { font-size: 13px; opacity: .85; text-align: right; }
+.topo .sair { background: transparent; border: 1px solid rgba(255,255,255,.5); color: #fff;
+	border-radius: 8px; padding: 4px 10px; font-size: 13px; }
+.unidade { margin-top: 8px; width: 100%; padding: 9px 10px; border-radius: 10px; border: 0; font-size: 15px; color: var(--texto); background: #fff; }
+
+nav.tabs { display: flex; background: #fff; border-bottom: 1px solid var(--linha); position: sticky; top: var(--altura-header, 96px); z-index: 9; }
+nav.tabs button { flex: 1; border: 0; background: none; padding: 12px 4px; font-weight: 600; color: var(--cinza);
+	border-bottom: 3px solid transparent; }
+nav.tabs button.ativo { color: var(--azul); border-bottom-color: var(--azul); }
+.badge { display: inline-block; min-width: 22px; padding: 1px 7px; border-radius: 11px; background: var(--azul-claro);
+	color: var(--azul); font-size: 13px; margin-left: 4px; }
+
+main { padding: 12px 12px 120px; max-width: 640px; margin: 0 auto; }
+.pesquisa { position: relative; }
+.pesquisa input { width: 100%; padding: 14px 14px; font-size: 17px; border-radius: 12px; border: 1px solid var(--linha); background: #fff; }
+.dica { color: var(--cinza); font-size: 14px; text-align: center; padding: 24px 12px; }
+
+.lista { list-style: none; margin: 10px 0 0; padding: 0; }
+.lista li { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--linha);
+	display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.lista li:active { background: var(--azul-claro); }
+.lista .info { flex: 1; min-width: 0; }
+.lista .nome { font-weight: 600; }
+.lista .det { color: var(--cinza); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.chip.ok { background: var(--verde-claro); color: var(--verde); }
+.chip.est { background: var(--laranja-claro); color: var(--laranja); }
+
+.progresso { background: #fff; border-radius: 12px; padding: 12px 14px; border: 1px solid var(--linha); }
+.barra { height: 8px; background: var(--linha); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+.barra div { height: 100%; background: var(--verde); width: 0; transition: width .3s; }
+
+.cartao { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid var(--linha); margin-bottom: 12px; }
+.cartao h2 { margin: 0 0 2px; font-size: 19px; }
+.grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 10px; font-size: 14px; }
+.grelha .rot { color: var(--cinza); font-size: 12px; display: block; }
+.grelha .total { grid-column: 1 / -1; }
+.aviso { border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+.aviso.amarelo { background: var(--laranja-claro); color: var(--laranja); }
+.aviso.vermelho { background: var(--vermelho-claro); color: var(--vermelho); }
+.voltar { background: none; border: 0; color: var(--azul); font-weight: 600; padding: 4px 0 10px; }
+
+label.campo { display: block; font-size: 14px; color: var(--cinza); margin: 12px 0 4px; }
+input.leitura { width: 100%; font-size: 34px; font-weight: 700; padding: 12px 14px; border-radius: 12px;
+	border: 2px solid var(--azul); text-align: center; letter-spacing: 2px; background: #fff; }
+input.leitura:focus { outline: none; box-shadow: 0 0 0 4px var(--azul-claro); }
+input.leitura:disabled { border-color: var(--linha); color: var(--cinza); background: var(--fundo); }
+select.campo, input.campo { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--linha); background: #fff; font-size: 16px; }
+.consumo { text-align: center; margin-top: 10px; font-size: 15px; padding: 8px; border-radius: 10px; background: var(--fundo); }
+.consumo b { font-size: 20px; }
+.consumo.erro { background: var(--vermelho-claro); color: var(--vermelho); }
+.consumo.alerta { background: var(--laranja-claro); color: var(--laranja); }
+
+.interruptor { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px; background: var(--fundo); border-radius: 10px; }
+.interruptor input { width: 24px; height: 24px; }
+.foto-btn { width: 100%; margin-top: 14px; padding: 13px; border-radius: 12px; border: 2px dashed var(--azul); background: var(--azul-claro); color: var(--azul); font-weight: 600; }
+.foto-preview { margin-top: 10px; position: relative; }
+.foto-preview img { width: 100%; border-radius: 12px; display: block; }
+.foto-preview button { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.6); color: #fff; border: 0; border-radius: 16px; padding: 6px 12px; }
+
+.historico { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+.historico td, .historico th { padding: 5px 4px; border-bottom: 1px solid var(--linha); text-align: left; }
+.historico th { color: var(--cinza); font-weight: 500; }
+
+.acao { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--linha); z-index: 20; }
+.acao .inner { max-width: 640px; margin: 0 auto; display: flex; gap: 8px; }
+.btn { flex: 1; padding: 15px; border-radius: 12px; border: 0; font-size: 17px; font-weight: 700; }
+.btn.primario { background: var(--azul); color: #fff; }
+.btn.primario:disabled { opacity: .6; }
+.btn.secundario { background: var(--azul-claro); color: var(--azul); }
+
+.sucesso { text-align: center; padding: 26px 14px; }
+.sucesso .icone { width: 72px; height: 72px; border-radius: 36px; background: var(--verde); color: #fff; font-size: 40px; line-height: 72px; margin: 0 auto 12px; }
+.sucesso h2 { margin: 0 0 4px; }
+
+.toast { position: fixed; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 30; max-width: 616px; margin: 0 auto;
+	padding: 12px 14px; border-radius: 12px; color: #fff; background: var(--texto); box-shadow: 0 4px 16px rgba(0,0,0,.2); font-size: 15px; }
+.toast.erro { background: var(--vermelho); }
+.toast.ok { background: var(--verde); }
+.carregar { text-align: center; color: var(--cinza); padding: 20px; }
+</style>
+{% endraw %}
+</head>
+<body>
+
+<header id="header">
+	<div class="topo">
+		<h1>💧 Leituras</h1>
+		<div class="user" id="nome-utilizador"></div>
+		<button class="sair" id="btn-sair" type="button">Sair</button>
+	</div>
+	<select class="unidade" id="unidade" aria-label="Unidade de leitura">
+		<option value="">Todas as unidades de leitura</option>
+	</select>
+</header>
+
+<nav class="tabs" id="tabs">
+	<button type="button" data-tab="procurar" class="ativo">Procurar</button>
+	<button type="button" data-tab="pendentes">Pendentes <span class="badge" id="badge-pendentes">–</span></button>
+	<button type="button" data-tab="hoje">Hoje <span class="badge" id="badge-hoje">0</span></button>
+</nav>
+
+<main>
+	<!-- Procurar -->
+	<section id="v-procurar">
+		<div class="pesquisa">
+			<input id="q" type="search" autocomplete="off" placeholder="Nome, nº contador, conta, telefone, rua...">
+		</div>
+		<ul class="lista" id="resultados"></ul>
+		<div class="dica" id="dica-procurar">Escreva pelo menos 2 letras ou números para procurar o cliente.</div>
+	</section>
+
+	<!-- Pendentes -->
+	<section id="v-pendentes" class="oculto">
+		<div class="progresso" id="progresso">
+			<div id="progresso-texto">Selecione uma unidade de leitura.</div>
+			<div class="barra"><div id="progresso-barra"></div></div>
+		</div>
+		<div class="pesquisa" style="margin-top:10px">
+			<input id="q-pendentes" type="search" autocomplete="off" placeholder="Filtrar pendentes...">
+		</div>
+		<ul class="lista" id="lista-pendentes"></ul>
+	</section>
+
+	<!-- Hoje -->
+	<section id="v-hoje" class="oculto">
+		<ul class="lista" id="lista-hoje"></ul>
+	</section>
+
+	<!-- Registar leitura -->
+	<section id="v-leitura" class="oculto">
+		<button class="voltar" type="button" id="btn-voltar">← Voltar</button>
+		<div class="cartao" id="cartao-cliente"></div>
+		<div id="avisos"></div>
+
+		<div class="cartao">
+			<label class="campo" for="nova">Leitura actual do contador</label>
+			<input class="leitura" id="nova" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0">
+			<div class="consumo" id="consumo">Última leitura: –</div>
+
+			<label class="interruptor">
+				<input type="checkbox" id="estimar">
+				<span>Não foi possível ler o contador <small>(estimar)</small></span>
+			</label>
+			<div id="campos-estimativa" class="oculto">
+				<label class="campo" for="motivo">Motivo</label>
+				<select class="campo" id="motivo"></select>
+				<label class="campo" for="valor-estimado">Consumo estimado</label>
+				<input class="campo" id="valor-estimado" type="text" inputmode="numeric" pattern="[0-9]*">
+			</div>
+
+			<label class="campo" for="estado">Estado do contador</label>
+			<select class="campo" id="estado"></select>
+
+			<input type="file" id="foto-input" accept="image/*" capture="environment" class="oculto">
+			<button type="button" class="foto-btn" id="btn-foto">📷 Tirar foto do contador</button>
+			<div class="foto-preview oculto" id="foto-preview">
+				<img id="foto-img" alt="Foto do contador">
+				<button type="button" id="btn-remover-foto">Remover</button>
+			</div>
+		</div>
+
+		<div class="cartao" id="cartao-historico"></div>
+	</section>
+
+	<!-- Sucesso -->
+	<section id="v-sucesso" class="oculto">
+		<div class="cartao sucesso">
+			<div class="icone">✓</div>
+			<h2>Leitura registada</h2>
+			<div id="sucesso-texto"></div>
+		</div>
+	</section>
+</main>
+
+<div class="acao oculto" id="barra-acao">
+	<div class="inner">
+		<button class="btn primario" type="button" id="btn-guardar">Guardar leitura</button>
+	</div>
+</div>
+<div class="acao oculto" id="barra-sucesso">
+	<div class="inner">
+		<button class="btn secundario" type="button" id="btn-nova-pesquisa">Procurar</button>
+		<button class="btn primario" type="button" id="btn-proximo">Próximo pendente →</button>
+	</div>
+</div>
+
+<div class="toast oculto" id="toast"></div>
+
+{% raw %}
+<script>
+(function () {
+	"use strict";
+
+	const $ = (id) => document.getElementById(id);
+	const estado = {
+		ctx: null,
+		unidade: localStorage.getItem("ces_unidade") || "",
+		tab: "procurar",
+		cliente: null,
+		origem: "procurar",
+		pendentes: [],
+		foto: null,
+		aGuardar: false,
+	};
+
+	// ------------------------------------------------------------ helpers
+	function esc(v) {
+		return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+	}
+	function num(v) { return Number(v || 0).toLocaleString("pt-PT"); }
+	function data(v) { if (!v) return ""; const p = String(v).slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : v; }
+	function stripTags(s) { const d = document.createElement("div"); d.innerHTML = s; return d.textContent || d.innerText || ""; }
+
+	let toastTimer;
+	function toast(msg, tipo) {
+		const t = $("toast");
+		t.textContent = msg;
+		t.className = "toast " + (tipo || "");
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(() => t.classList.add("oculto"), tipo === "erro" ? 6000 : 3000);
+	}
+
+	function mensagemServidor(d) {
+		if (d && d._server_messages) {
+			try {
+				return JSON.parse(d._server_messages)
+					.map((m) => { try { return JSON.parse(m).message; } catch (e) { return m; } })
+					.map(stripTags).join("\n");
+			} catch (e) { /* ignore */ }
+		}
+		if (d && d.exception) {
+			const partes = String(d.exception).split(":");
+			return partes.length > 1 ? partes.slice(1).join(":").trim() : d.exception;
+		}
+		return "";
+	}
+
+	async function api(metodo, args) {
+		let res;
+		try {
+			res = await fetch("/api/method/ces_app.leitor." + metodo, {
+				method: "POST",
+				credentials: "same-origin",
+				headers: {
+					"Content-Type": "application/json",
+					"Accept": "application/json",
+					"X-Frappe-CSRF-Token": window.frappe.csrf_token || "",
+				},
+				body: JSON.stringify(args || {}),
+			});
+		} catch (e) {
+			throw new Error("Sem ligação à internet. Verifique a rede e tente novamente.");
+		}
+		let d = {};
+		try { d = await res.json(); } catch (e) { /* not json */ }
+		if (d.session_expired || res.status === 401) {
+			window.location.href = "/login?redirect-to=/leituras";
+			throw new Error("Sessão expirada.");
+		}
+		if (!res.ok || d.exc || d.exception) {
+			throw new Error(mensagemServidor(d) || "Erro no servidor (" + res.status + ").");
+		}
+		return d.message;
+	}
+
+	function debounce(fn, ms) {
+		let t;
+		return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+	}
+
+	// ------------------------------------------------------------ navigation
+	const vistas = ["procurar", "pendentes", "hoje", "leitura", "sucesso"];
+	function mostrar(vista) {
+		vistas.forEach((v) => $("v-" + v).classList.toggle("oculto", v !== vista));
+		$("tabs").classList.toggle("oculto", vista === "leitura" || vista === "sucesso");
+		$("barra-acao").classList.toggle("oculto", vista !== "leitura");
+		$("barra-sucesso").classList.toggle("oculto", vista !== "sucesso");
+		if (vista !== "leitura") $("toast").classList.add("oculto");
+		window.scrollTo(0, 0);
+	}
+
+	function abrirTab(tab) {
+		estado.tab = tab;
+		document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("ativo", b.dataset.tab === tab));
+		mostrar(tab);
+		if (tab === "pendentes") carregarPendentes();
+		if (tab === "hoje") carregarHoje();
+		if (tab === "procurar") $("q").focus();
+	}
+
+	function ajustarAltura() {
+		document.documentElement.style.setProperty("--altura-header", $("header").offsetHeight + "px");
+	}
+
+	// ------------------------------------------------------------ lists
+	function itemCliente(c) {
+		const det = [c.numero_contador ? "Contador " + c.numero_contador : "", c.endereco ? c.endereco.replace(/\n/g, ", ") : "", c.name]
+			.filter(Boolean).join(" · ");
+		const chip = c.lido ? '<span class="chip ok">Lido</span>' : "";
+		return '<li data-cliente="' + esc(c.name) + '"><div class="info"><div class="nome">' + esc(c.nome || c.name) +
+			'</div><div class="det">' + esc(det) + "</div></div>" + chip + "</li>";
+	}
+
+	const procurar = debounce(async function () {
+		const texto = $("q").value.trim();
+		const lista = $("resultados");
+		if (texto.length < 2) {
+			lista.innerHTML = "";
+			$("dica-procurar").classList.remove("oculto");
+			$("dica-procurar").textContent = "Escreva pelo menos 2 letras ou números para procurar o cliente.";
+			return;
+		}
+		$("dica-procurar").classList.add("oculto");
+		lista.innerHTML = '<div class="carregar">A procurar...</div>';
+		try {
+			const r = await api("procurar_clientes", { texto: texto, unidade: estado.unidade });
+			if (texto !== $("q").value.trim()) return; // a newer search is running
+			lista.innerHTML = r.length ? r.map(itemCliente).join("") : "";
+			if (!r.length) {
+				$("dica-procurar").classList.remove("oculto");
+				$("dica-procurar").textContent = "Nenhum cliente encontrado" + (estado.unidade ? " nesta unidade de leitura." : ".");
+			}
+		} catch (e) {
+			lista.innerHTML = "";
+			toast(e.message, "erro");
+		}
+	}, 300);
+
+	async function carregarPendentes() {
+		const lista = $("lista-pendentes");
+		if (!estado.unidade) {
+			$("progresso-texto").textContent = "Selecione uma unidade de leitura no topo para ver os clientes por ler.";
+			$("progresso-barra").style.width = "0";
+			$("badge-pendentes").textContent = "–";
+			lista.innerHTML = "";
+			estado.pendentes = [];
+			return;
+		}
+		lista.innerHTML = '<div class="carregar">A carregar...</div>';
+		try {
+			const r = await api("clientes_pendentes", { unidade: estado.unidade });
+			estado.pendentes = r.clientes;
+			const pct = r.total ? Math.round((r.lidos * 100) / r.total) : 0;
+			$("progresso-texto").innerHTML = "<b>" + r.lidos + " de " + r.total + "</b> clientes lidos este mês · faltam <b>" + r.clientes.length + "</b>";
+			$("progresso-barra").style.width = pct + "%";
+			$("badge-pendentes").textContent = r.clientes.length;
+			filtrarPendentes();
+		} catch (e) {
+			lista.innerHTML = "";
+			toast(e.message, "erro");
+		}
+	}
+
+	function filtrarPendentes() {
+		const f = $("q-pendentes").value.trim().toLowerCase();
+		const lista = estado.pendentes.filter((c) => !f ||
+			[c.nome, c.name, c.numero_contador, c.endereco, c.conta_contrato].join(" ").toLowerCase().includes(f));
+		$("lista-pendentes").innerHTML = lista.length ? lista.map(itemCliente).join("")
+			: '<div class="dica">' + (estado.pendentes.length ? "Nenhum pendente corresponde ao filtro." : "Todos os clientes desta unidade já foram lidos este mês. 🎉") + "</div>";
+	}
+
+	async function carregarHoje() {
+		const lista = $("lista-hoje");
+		lista.innerHTML = '<div class="carregar">A carregar...</div>';
+		try {
+			const r = await api("minhas_leituras_hoje");
+			$("badge-hoje").textContent = r.length;
+			lista.innerHTML = r.length ? r.map((l) =>
+				'<li data-cliente="' + esc(l.customer) + '"><div class="info"><div class="nome">' + esc(l.nome) + '</div><div class="det">' +
+				"Leitura " + num(l.nova_leitura) + " · consumo " + num(l.diferenca_das_leituras) + " · " + esc(String(l.creation).slice(11, 16)) +
+				"</div></div>" + (l.estimar ? '<span class="chip est">Estimada</span>' : '<span class="chip ok">' + esc(l.name) + "</span>") + "</li>"
+			).join("") : '<div class="dica">Ainda não registou leituras hoje.</div>';
+		} catch (e) {
+			lista.innerHTML = "";
+			toast(e.message, "erro");
+		}
+	}
+
+	// ------------------------------------------------------------ reading form
+	async function abrirCliente(nome, origem) {
+		estado.origem = origem || estado.tab;
+		try {
+			const c = await api("get_cliente", { customer: nome });
+			estado.cliente = c;
+			preencherFormulario(c);
+			mostrar("leitura");
+			setTimeout(() => $("nova").focus(), 150);
+		} catch (e) {
+			toast(e.message, "erro");
+		}
+	}
+
+	function preencherFormulario(c) {
+		$("cartao-cliente").innerHTML =
+			"<h2>" + esc(c.nome) + "</h2><div class=\"det\" style=\"color:var(--cinza);font-size:13px\">" + esc(c.name) + "</div>" +
+			'<div class="grelha">' +
+			'<div><span class="rot">Nº contador</span><b>' + esc(c.numero_contador || "–") + "</b></div>" +
+			'<div><span class="rot">Conta contrato</span>' + esc(c.conta_contrato || "–") + "</div>" +
+			'<div><span class="rot">Última leitura</span><b>' + num(c.ultima_leitura) + "</b></div>" +
+			'<div><span class="rot">Consumo médio</span>' + (c.media_consumo ? num(c.media_consumo) : "–") + "</div>" +
+			'<div class="total"><span class="rot">Endereço</span>' + esc((c.endereco || "–").replace(/\n/g, ", ")) + "</div>" +
+			(c.telefone ? '<div class="total"><span class="rot">Telefone</span><a href="tel:' + esc(c.telefone) + '">' + esc(c.telefone) + "</a></div>" : "") +
+			"</div>";
+
+		let avisos = "";
+		if (c.leitura_recente) {
+			avisos += '<div class="aviso amarelo">⚠️ Já existe uma leitura deste cliente em ' + esc(data(c.leitura_recente.data_da_leitura)) +
+				" (" + num(c.leitura_recente.nova_leitura) + "). Confirme antes de registar outra.</div>";
+		}
+		if (c.estado && c.estado !== "Ativo") {
+			avisos += '<div class="aviso vermelho">Estado do contador: <b>' + esc(c.estado) + "</b></div>";
+		}
+		$("avisos").innerHTML = avisos;
+
+		$("cartao-historico").innerHTML = c.historico.length
+			? "<b>Últimas leituras</b><table class=\"historico\"><tr><th>Data</th><th>Leitura</th><th>Consumo</th></tr>" +
+			  c.historico.map((h) => "<tr><td>" + esc(data(h.data_da_leitura)) + "</td><td>" + num(h.nova_leitura) + "</td><td>" + num(h.diferenca_das_leituras) +
+				(h.estimar ? ' <span class="chip est">est.</span>' : "") + "</td></tr>").join("") + "</table>"
+			: '<span style="color:var(--cinza)">Sem leituras anteriores.</span>';
+
+		$("nova").value = "";
+		$("estimar").checked = false;
+		$("campos-estimativa").classList.add("oculto");
+		$("nova").disabled = false;
+		$("valor-estimado").value = estado.ctx.estimativa_padrao || "";
+		$("motivo").value = estado.ctx.motivo_padrao || "";
+		$("estado").value = c.estado || (estado.ctx.estados.includes("Ativo") ? "Ativo" : "");
+		removerFoto();
+		atualizarConsumo();
+	}
+
+	function valorInteiro(v) {
+		const s = String(v || "").replace(/\D/g, "");
+		return s === "" ? null : parseInt(s, 10);
+	}
+
+	function calcular() {
+		const c = estado.cliente;
+		const previa = c ? Number(c.ultima_leitura || 0) : 0;
+		if ($("estimar").checked) {
+			const v = valorInteiro($("valor-estimado").value) || 0;
+			return { previa: previa, nova: previa + v, consumo: v, estimada: true };
+		}
+		const nova = valorInteiro($("nova").value);
+		return { previa: previa, nova: nova, consumo: nova == null ? null : nova - previa, estimada: false };
+	}
+
+	function atualizarConsumo() {
+		const r = calcular();
+		const el = $("consumo");
+		el.className = "consumo";
+		if (r.estimada) {
+			el.innerHTML = "Estimada: " + num(r.previa) + " + " + num(r.consumo) + " = <b>" + num(r.nova) + "</b>";
+			return;
+		}
+		if (r.nova == null) {
+			el.innerHTML = "Última leitura: <b>" + num(r.previa) + "</b>";
+			return;
+		}
+		if (r.consumo < 0) {
+			el.classList.add("erro");
+			el.innerHTML = "A leitura é <b>menor</b> que a última (" + num(r.previa) + "). Verifique o número.";
+			return;
+		}
+		const media = estado.cliente.media_consumo || 0;
+		if (media > 0 && r.consumo > media * 3) el.classList.add("alerta");
+		el.innerHTML = "Consumo: <b>" + num(r.consumo) + "</b>" + (media ? " <small>(média " + num(media) + ")</small>" : "");
+	}
+
+	// ------------------------------------------------------------ photo
+	function redimensionar(ficheiro) {
+		return new Promise((resolve, reject) => {
+			const img = new Image();
+			const url = URL.createObjectURL(ficheiro);
+			img.onload = () => {
+				const max = 1280;
+				const escala = Math.min(1, max / Math.max(img.width, img.height));
+				const canvas = document.createElement("canvas");
+				canvas.width = Math.round(img.width * escala);
+				canvas.height = Math.round(img.height * escala);
+				canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+				URL.revokeObjectURL(url);
+				resolve(canvas.toDataURL("image/jpeg", 0.7));
+			};
+			img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Não foi possível ler a foto.")); };
+			img.src = url;
+		});
+	}
+
+	function removerFoto() {
+		estado.foto = null;
+		$("foto-input").value = "";
+		$("foto-preview").classList.add("oculto");
+		$("btn-foto").classList.remove("oculto");
+	}
+
+	// ------------------------------------------------------------ save
+	async function guardar(confirmar) {
+		if (estado.aGuardar || !estado.cliente) return;
+		const r = calcular();
+
+		if (!r.estimada) {
+			if (r.nova == null) { toast("Indique a leitura do contador.", "erro"); $("nova").focus(); return; }
+			if (r.consumo < 0) { toast("A leitura é menor que a última leitura. Verifique o número.", "erro"); $("nova").focus(); return; }
+			const media = estado.cliente.media_consumo || 0;
+			if (!confirmar && media > 0 && r.consumo > media * 3 &&
+				!window.confirm("Consumo de " + num(r.consumo) + " é muito acima da média (" + num(media) + "). Confirma a leitura " + num(r.nova) + "?")) {
+				return;
+			}
+		}
+
+		estado.aGuardar = true;
+		const btn = $("btn-guardar");
+		btn.disabled = true;
+		btn.textContent = "A guardar...";
+		try {
+			const res = await api("registar_leitura", {
+				customer: estado.cliente.name,
+				nova_leitura: r.estimada ? null : r.nova,
+				estado: $("estado").value,
+				estimar: r.estimada ? 1 : 0,
+				motivo: $("motivo").value,
+				valor_a_estimar: r.estimada ? r.consumo : null,
+				foto: estado.foto,
+				confirmar: confirmar ? 1 : 0,
+			});
+
+			if (res.requer_confirmacao) {
+				estado.aGuardar = false;
+				if (window.confirm(res.mensagem)) return await guardar(true);
+				return;
+			}
+
+			concluido(res);
+		} catch (e) {
+			toast(e.message, "erro");
+		} finally {
+			estado.aGuardar = false;
+			btn.disabled = false;
+			btn.textContent = "Guardar leitura";
+		}
+	}
+
+	function concluido(res) {
+		$("badge-hoje").textContent = res.lidas_hoje;
+		$("sucesso-texto").innerHTML =
+			"<p><b>" + esc(estado.cliente.nome) + "</b></p>" +
+			"<p>Leitura <b>" + num(res.nova_leitura) + "</b> · consumo <b>" + num(res.consumo) + "</b>" + (res.estimada ? " (estimada)" : "") + "</p>" +
+			'<p style="color:var(--cinza);font-size:13px">' + esc(res.name) + "</p>";
+
+		// remove from the pending list and offer the next one on the route
+		const idx = estado.pendentes.findIndex((c) => c.name === res.cliente);
+		if (idx >= 0) estado.pendentes.splice(idx, 1);
+		const proximo = estado.origem === "pendentes" ? estado.pendentes[Math.max(0, idx)] : null;
+		estado.proximo = proximo ? proximo.name : null;
+		if (estado.unidade) $("badge-pendentes").textContent = estado.pendentes.length;
+
+		$("btn-proximo").classList.toggle("oculto", !estado.proximo);
+		$("btn-nova-pesquisa").textContent = estado.origem === "pendentes" ? "Lista" : "Procurar";
+		mostrar("sucesso");
+	}
+
+	// ------------------------------------------------------------ events
+	function ligarEventos() {
+		$("tabs").addEventListener("click", (e) => {
+			const b = e.target.closest("button[data-tab]");
+			if (b) abrirTab(b.dataset.tab);
+		});
+		["resultados", "lista-pendentes", "lista-hoje"].forEach((id) =>
+			$(id).addEventListener("click", (e) => {
+				const li = e.target.closest("li[data-cliente]");
+				if (li) abrirCliente(li.dataset.cliente, estado.tab);
+			})
+		);
+		$("q").addEventListener("input", procurar);
+		$("q-pendentes").addEventListener("input", filtrarPendentes);
+		$("unidade").addEventListener("change", () => {
+			estado.unidade = $("unidade").value;
+			localStorage.setItem("ces_unidade", estado.unidade);
+			if (estado.tab === "pendentes") carregarPendentes();
+			else { estado.pendentes = []; $("badge-pendentes").textContent = "–"; }
+			if ($("q").value.trim().length >= 2) procurar();
+		});
+
+		$("nova").addEventListener("input", () => {
+			const limpo = $("nova").value.replace(/\D/g, "");
+			if (limpo !== $("nova").value) $("nova").value = limpo;
+			atualizarConsumo();
+		});
+		$("nova").addEventListener("keydown", (e) => { if (e.key === "Enter") guardar(false); });
+		$("valor-estimado").addEventListener("input", atualizarConsumo);
+		$("estimar").addEventListener("change", () => {
+			const on = $("estimar").checked;
+			$("campos-estimativa").classList.toggle("oculto", !on);
+			$("nova").disabled = on;
+			atualizarConsumo();
+		});
+
+		$("btn-foto").addEventListener("click", () => $("foto-input").click());
+		$("foto-input").addEventListener("change", async () => {
+			const f = $("foto-input").files[0];
+			if (!f) return;
+			try {
+				estado.foto = await redimensionar(f);
+				$("foto-img").src = estado.foto;
+				$("foto-preview").classList.remove("oculto");
+				$("btn-foto").classList.add("oculto");
+			} catch (e) {
+				toast(e.message, "erro");
+			}
+		});
+		$("btn-remover-foto").addEventListener("click", removerFoto);
+
+		$("btn-guardar").addEventListener("click", () => guardar(false));
+		$("btn-voltar").addEventListener("click", () => abrirTab(estado.origem === "hoje" ? "hoje" : estado.origem));
+		$("btn-nova-pesquisa").addEventListener("click", () => {
+			if (estado.origem === "pendentes") { abrirTab("pendentes"); return; }
+			$("q").value = "";
+			$("resultados").innerHTML = "";
+			abrirTab("procurar");
+		});
+		$("btn-proximo").addEventListener("click", () => { if (estado.proximo) abrirCliente(estado.proximo, "pendentes"); });
+
+		$("btn-sair").addEventListener("click", async () => {
+			try { await fetch("/api/method/logout", { method: "POST", credentials: "same-origin", headers: { "X-Frappe-CSRF-Token": window.frappe.csrf_token || "" } }); } catch (e) { /* ignore */ }
+			window.location.href = "/login";
+		});
+		window.addEventListener("resize", ajustarAltura);
+	}
+
+	// ------------------------------------------------------------ start
+	async function iniciar() {
+		ligarEventos();
+		ajustarAltura();
+		try {
+			const ctx = await api("get_contexto");
+			estado.ctx = ctx;
+			$("nome-utilizador").textContent = ctx.utilizador;
+			$("badge-hoje").textContent = ctx.lidas_hoje;
+			$("unidade").insertAdjacentHTML("beforeend", ctx.unidades.map((u) => '<option value="' + esc(u) + '">' + esc(u) + "</option>").join(""));
+			if (ctx.unidades.includes(estado.unidade)) $("unidade").value = estado.unidade;
+			else estado.unidade = "";
+			$("motivo").innerHTML = ctx.motivos.map((m) => '<option value="' + esc(m) + '">' + esc(m) + "</option>").join("");
+			$("estado").innerHTML = '<option value=""></option>' + ctx.estados.map((s) => '<option value="' + esc(s) + '">' + esc(s) + "</option>").join("");
+			$("q").focus();
+		} catch (e) {
+			toast(e.message, "erro");
+		}
+	}
+
+	iniciar();
+})();
+</script>
+{% endraw %}
+</body>
+</html>
