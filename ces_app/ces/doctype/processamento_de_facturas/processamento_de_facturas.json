@@ -14,7 +14,6 @@
   "processar_leituras",
   "processar_clientes",
   "criar_facturas",
-  "submeter_facturas",
   "minima_leitura",
   "column_break_ccjy",
   "tipo_de_processamento",
@@ -59,25 +58,22 @@
    "depends_on": "eval:doc.docstatus!=1",
    "fieldname": "processar_leituras",
    "fieldtype": "Button",
-   "label": "Processar Leituras"
+   "label": "Processar Leituras",
+   "hidden": 1
   },
   {
    "depends_on": "eval:doc.docstatus !=1\n",
    "fieldname": "processar_clientes",
    "fieldtype": "Button",
-   "label": "Processar Clientes Sem Facturas"
+   "label": "Processar Clientes Sem Facturas",
+   "hidden": 1
   },
   {
    "depends_on": "eval:doc.docstatus==1",
    "fieldname": "criar_facturas",
    "fieldtype": "Button",
-   "label": "Criar Facturas"
-  },
-  {
-   "depends_on": "eval:doc.docstatus==1",
-   "fieldname": "submeter_facturas",
-   "fieldtype": "Button",
-   "label": "Submeter Facturas"
+   "label": "Criar Facturas",
+   "hidden": 1
   },
   {
    "fieldname": "minima_leitura",
@@ -135,7 +131,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-08 10:00:00.000000",
+ "modified": "2026-12-09 10:00:00.000000",
  "module": "CeS",
  "name": "Processamento de Facturas",
  "naming_rule": "By \"Naming Series\" field",

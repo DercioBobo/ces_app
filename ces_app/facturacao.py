@@ -100,6 +100,11 @@ def _resumo(processamento, titulo, secoes):
 	frappe.get_doc(PROCESSAMENTO, processamento).add_comment("Info", mensagem)
 	frappe.db.commit()
 
+	# lets the open form refresh its status panel
+	frappe.publish_realtime(
+		"ces_processamento_actualizado", {"name": processamento}, doctype=PROCESSAMENTO, docname=processamento
+	)
+
 	frappe.publish_realtime(
 		"msgprint",
 		{"message": mensagem, "title": titulo, "indicator": "blue"},
@@ -109,6 +114,24 @@ def _resumo(processamento, titulo, secoes):
 	)
 
 
+def chaves_existentes(linhas):
+	"""(customer, reading date) pairs that already have a non-cancelled invoice."""
+	existentes = set()
+	if linhas:
+		for customer, data in frappe.get_all(
+			"Sales Invoice",
+			filters={
+				"customer": ["in", list({r.customer for r in linhas})],
+				"custom_data_da_ultima_leitura": ["in", list({str(r.data_da_leitura) for r in linhas})],
+				"docstatus": ["!=", 2],
+			},
+			fields=["customer", "custom_data_da_ultima_leitura"],
+			as_list=True,
+		):
+			existentes.add((customer, str(data)))
+	return existentes
+
+
 def criar_facturas(processamento):
 	"""Create one draft Sales Invoice per reading row (background job)."""
 	doc = frappe.get_doc(PROCESSAMENTO, processamento)
@@ -116,19 +139,7 @@ def criar_facturas(processamento):
 	minimo = cint(doc.minima_leitura) or config.consumo_minimo
 
 	linhas = [r for r in doc.leituras_table if r.customer]
-	existentes = set()
-	if linhas:
-		for customer, data in frappe.get_all(
-			"Sales Invoice",
-			filters={
-				"customer": ["in", list({r.customer for r in linhas})],
-				"custom_data_da_ultima_leitura": ["in", list({r.data_da_leitura for r in linhas})],
-				"docstatus": ["!=", 2],
-			},
-			fields=["customer", "custom_data_da_ultima_leitura"],
-			as_list=True,
-		):
-			existentes.add((customer, str(data)))
+	existentes = chaves_existentes(linhas)
 
 	criadas, ja_existentes, erros = [], [], []
 	total = len(linhas)
@@ -199,43 +210,4 @@ def criar_facturas(processamento):
 			(_("Com erro"), erros),
 			(_("Pronto para imprimir"), impressao),
 		],
-	)
-
-
-def submeter_facturas(processamento):
-	"""Submit draft invoices in the period up to the configured limit (background job)."""
-	doc = frappe.get_doc(PROCESSAMENTO, processamento)
-	config = get_config()
-
-	nomes = frappe.get_all(
-		"Sales Invoice",
-		filters=[
-			["docstatus", "=", 0],
-			["posting_date", ">=", doc.data_inicio],
-			["posting_date", "<=", doc.data_fim],
-			["grand_total", "<=", flt(config.limite_submissao)],
-		],
-		pluck="name",
-		order_by="posting_date asc",
-	)
-
-	submetidas, erros = [], []
-	total = len(nomes)
-
-	for i, nome in enumerate(nomes, 1):
-		try:
-			frappe.get_doc("Sales Invoice", nome).submit()
-			frappe.db.commit()
-			submetidas.append(get_link_to_form("Sales Invoice", nome))
-		except Exception as e:
-			frappe.db.rollback()
-			erros.append(f"{nome}: {e}")
-			frappe.log_error(title=f"Submeter Facturas - {nome}", message=frappe.get_traceback())
-
-		_progresso(i, total, _("A submeter facturas..."), processamento)
-
-	_resumo(
-		processamento,
-		_("Submissão de Facturas concluída"),
-		[(_("Facturas submetidas"), submetidas), (_("Com erro"), erros)],
 	)

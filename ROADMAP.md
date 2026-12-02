@@ -28,6 +28,9 @@ ideas for later. Tick items as they are finished.
 - [x] **Printing linked to the billing run** (improvement B): Criar Facturas creates the
       Impressão with its invoices and the período (month before the readings); listing on the
       server — no 1000 limit, drafts + submitted, delivery route order
+- [x] **Processamento de Facturas step panel**: Leituras → Clientes sem leitura → Facturas →
+      Impressão, proposes the next step, live status while invoices are created; "Submeter
+      Facturas" removed (fined invoices are submitted automatically)
 
 ## To check on the server
 
@@ -49,6 +52,8 @@ ideas for later. Tick items as they are finished.
 - [ ] Open a few customers and check the **Histórico CeS** panel (debt, invoices, payments, chart)
 - [ ] After migrate, check the backlog job ran: fined drafts older than 30 days are submitted
       (Error Log → "Submeter factura com multa" for any that failed)
+- [ ] Next billing run: go through the step panel (processar → adicionar → confirmar e criar),
+      check it refreshes by itself when the invoices are done
 - [ ] Next billing run: check the Impressão is created automatically, with the right período
       and all invoices, and that the print still looks right
 - [ ] Open the **Painel do Gestor** for the last few months and compare the totals with the
@@ -71,7 +76,8 @@ ideas for later. Tick items as they are finished.
       in ERPNext's receivables until submitted)
 - [ ] Unread customers are billed 5 m³ (consumo mínimo) but the readers' estimate default is
       6 m³ (estimativa em massa) — should both be 5?
-- [ ] Should the automatic submission respect the "limite de submissão" (5000)?
+- [ ] "Limite de submissão" (5000) in CeS Configuracoes is no longer used (Submeter Facturas was
+      removed) — remove the setting?
 
 ## Billing improvements (next)
 

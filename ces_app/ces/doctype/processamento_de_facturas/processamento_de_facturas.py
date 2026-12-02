@@ -4,7 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, getdate
+from frappe.utils import cint, flt, getdate
 
 from ces_app.ces.doctype.ces_configuracoes.ces_configuracoes import get_config
 from ces_app import facturacao
@@ -119,8 +119,39 @@ class ProcessamentodeFacturas(Document):
 		facturacao.enfileirar("criar_facturas", self.name, "ces_app.facturacao.criar_facturas")
 		return _("A criação de facturas começou em segundo plano. O resumo vai aparecer aqui quando terminar.")
 
+	# ---------------------------------------------------------- status panel
+
 	@frappe.whitelist()
-	def submeter_facturas(self):
-		self._validar_periodo()
-		facturacao.enfileirar("submeter_facturas", self.name, "ces_app.facturacao.submeter_facturas")
-		return _("A submissão de facturas começou em segundo plano. O resumo vai aparecer aqui quando terminar.")
+	def get_estado(self):
+		"""Where this billing run is: readings → customers without reading → invoices → printing."""
+		from frappe.utils.background_jobs import is_job_enqueued
+
+		minimo = cint(self.minima_leitura) or get_config().consumo_minimo
+		linhas = [r for r in self.leituras_table if r.customer]
+		existentes = facturacao.chaves_existentes(linhas)
+		por_criar = sum(1 for r in linhas if (r.customer, str(r.data_da_leitura)) not in existentes)
+
+		facturas = frappe.get_all(
+			"Sales Invoice",
+			filters={"custom_processamento_de_facturas": self.name, "docstatus": ["<", 2]},
+			fields=["docstatus", "grand_total"],
+		) if not self.is_new() else []
+
+		estado = {
+			"linhas": len(linhas),
+			"abaixo_minimo": sum(1 for r in linhas if cint(r.diferenca_das_leituras) < minimo),
+			"minimo": minimo,
+			"por_criar": por_criar,
+			"ja_facturadas": len(linhas) - por_criar,
+			"facturas": len(facturas),
+			"facturas_submetidas": sum(1 for f in facturas if f.docstatus == 1),
+			"valor": sum(flt(f.grand_total) for f in facturas),
+			"a_criar": bool(not self.is_new() and is_job_enqueued(facturacao.job_id("criar_facturas", self.name))),
+			"impressao": frappe.db.get_value(
+				"Impressao de Facturas", {"processamento_de_facturas": self.name}, "name"
+			) if not self.is_new() else None,
+			"sem_leitura": None,
+		}
+		if self.docstatus == 0 and self.data_inicio and self.data_fim:
+			estado["sem_leitura"] = len(self._clientes_sem_leitura())
+		return estado
