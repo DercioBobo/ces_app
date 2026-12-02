@@ -6,6 +6,9 @@
 Readers are Website Users (role "CeS Leitor", no desk access). Every method
 checks the role first and only exposes what the page needs; records are then
 written with ignore_permissions, so readers need no other permissions.
+
+Which reading units a reader may see is set by the gestor in "Leitor de Contador"
+(one record per reader). CeS Gestor / System Manager always see every unit.
 """
 
 import frappe
@@ -16,6 +19,8 @@ from ces_app.ces.doctype.ces_configuracoes.ces_configuracoes import get_config
 
 LEITURA = "Leitura De Contador"
 ROLES_PERMITIDOS = {"CeS Leitor", "CeS Gestor", "System Manager"}
+ROLES_VEEM_TUDO = {"CeS Gestor", "System Manager"}
+LEITOR = "Leitor de Contador"
 
 CAMPOS_CLIENTE = [
 	"name",
@@ -50,6 +55,52 @@ def tem_acesso(user=None):
 def _verificar_acesso():
 	if not tem_acesso():
 		frappe.throw(_("Não tem permissão para registar leituras."), frappe.PermissionError)
+	leitor = _leitor()
+	if leitor and not leitor.ativo:
+		frappe.throw(_("A sua conta de leitor está desativada. Fale com o gestor."), frappe.PermissionError)
+
+
+def _leitor():
+	return frappe.db.get_value(
+		LEITOR, {"utilizador": frappe.session.user}, ["name", "ativo", "ver_todas"], as_dict=True
+	)
+
+
+def _unidades_permitidas():
+	"""None = every unit; otherwise the list of units this reader may see (may be empty)."""
+	if ROLES_VEEM_TUDO & set(frappe.get_roles()):
+		return None
+	leitor = _leitor()
+	if not leitor:
+		return []
+	if leitor.ver_todas:
+		return None
+	return frappe.get_all(
+		"Leitor Unidade",
+		filters={"parent": leitor.name, "parenttype": LEITOR, "parentfield": "unidades"},
+		pluck="unidade_de_leitura",
+		order_by="idx asc",
+	)
+
+
+def _filtro_unidade(filters, unidade=None):
+	"""Restrict a Customer filter to the reader's units. Returns False when nothing is allowed."""
+	permitidas = _unidades_permitidas()
+	if unidade:
+		if permitidas is not None and unidade not in permitidas:
+			frappe.throw(_("Não tem acesso à unidade de leitura {0}.").format(unidade), frappe.PermissionError)
+		filters["custom_unidade_de_leitura"] = unidade
+	elif permitidas is not None:
+		if not permitidas:
+			return False
+		filters["custom_unidade_de_leitura"] = ["in", permitidas]
+	return True
+
+
+def _verificar_cliente(unidade_do_cliente):
+	permitidas = _unidades_permitidas()
+	if permitidas is not None and unidade_do_cliente not in permitidas:
+		frappe.throw(_("Este cliente não pertence às suas unidades de leitura."), frappe.PermissionError)
 
 
 def _inicio_periodo():
@@ -85,9 +136,12 @@ def _estados():
 def get_contexto():
 	_verificar_acesso()
 	config = get_config()
+	permitidas = _unidades_permitidas()
+	todas = frappe.get_all("Unidade De Leitura", pluck="name", order_by="name asc")
 	return {
 		"utilizador": get_fullname(frappe.session.user),
-		"unidades": frappe.get_all("Unidade De Leitura", pluck="name", order_by="name asc"),
+		"unidades": todas if permitidas is None else [u for u in todas if u in permitidas],
+		"ver_todas": permitidas is None,
 		"motivos": frappe.get_all("Motivo De Estimativa", pluck="name", order_by="name asc"),
 		"estados": _estados(),
 		"estimativa_padrao": config.estimativa_em_massa,
@@ -106,8 +160,8 @@ def procurar_clientes(texto=None, unidade=None):
 		return []
 
 	filters = {"disabled": 0}
-	if unidade:
-		filters["custom_unidade_de_leitura"] = unidade
+	if not _filtro_unidade(filters, unidade):
+		return []
 
 	clientes = frappe.get_all(
 		"Customer",
@@ -130,9 +184,11 @@ def clientes_pendentes(unidade):
 	if not unidade:
 		return {"total": 0, "lidos": 0, "clientes": []}
 
+	filters = {"disabled": 0}
+	_filtro_unidade(filters, unidade)
 	clientes = frappe.get_all(
 		"Customer",
-		filters={"disabled": 0, "custom_unidade_de_leitura": unidade},
+		filters=filters,
 		fields=CAMPOS_CLIENTE,
 		order_by=ORDEM_ROTA,
 	)
@@ -148,6 +204,7 @@ def get_cliente(customer):
 	if not cliente:
 		frappe.throw(_("Cliente não encontrado."))
 	cliente = cliente[0]
+	_verificar_cliente(cliente.unidade)
 	cliente.ultima_leitura = cint(cliente.ultima_leitura)
 
 	historico = frappe.get_all(
@@ -228,6 +285,7 @@ def registar_leitura(
 	)
 	if not cliente:
 		frappe.throw(_("Cliente não encontrado."))
+	_verificar_cliente(cliente.custom_unidade_de_leitura)
 
 	if estado and estado not in _estados():
 		frappe.throw(_("Estado do contador inválido."))

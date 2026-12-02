@@ -1,0 +1,107 @@
+{
+ "actions": [],
+ "autoname": "field:utilizador",
+ "custom": 0,
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "utilizador",
+  "nome_completo",
+  "column_break_1",
+  "ativo",
+  "section_unidades",
+  "ver_todas",
+  "unidades"
+ ],
+ "fields": [
+  {
+   "fieldname": "utilizador",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Utilizador",
+   "options": "User",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fetch_from": "utilizador.full_name",
+   "fieldname": "nome_completo",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Nome",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "ativo",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Ativo",
+   "description": "Desmarque para impedir este leitor de registar leituras."
+  },
+  {
+   "fieldname": "section_unidades",
+   "fieldtype": "Section Break",
+   "label": "Unidades de Leitura"
+  },
+  {
+   "default": "0",
+   "fieldname": "ver_todas",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Pode ver todas as unidades"
+  },
+  {
+   "depends_on": "eval:!doc.ver_todas",
+   "fieldname": "unidades",
+   "fieldtype": "Table MultiSelect",
+   "label": "Unidades que pode ver",
+   "options": "Leitor Unidade",
+   "description": "O leitor só vê e lê os clientes destas unidades."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-04 10:00:00.000000",
+ "module": "CeS",
+ "name": "Leitor de Contador",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "CeS Gestor",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "nome_completo",
+ "show_title_field_in_link": 1,
+ "track_changes": 1
+}

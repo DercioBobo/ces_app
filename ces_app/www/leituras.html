@@ -303,7 +303,12 @@ body.travado .toast.visivel { transform: none; }
 <main>
 	<!-- Início -->
 	<section class="pagina ativa" id="p-inicio">
-		<div class="cartao">
+		<div class="cartao oculto" id="sem-unidades">
+			<div class="vazio-msg" style="padding:20px 8px"><div class="grande">📍</div>
+				<b style="color:var(--texto)">Ainda não tem unidades de leitura atribuídas.</b><br>
+				Peça ao gestor para lhe atribuir as unidades em <i>Leitor de Contador</i>.</div>
+		</div>
+		<div class="cartao" id="cartao-unidade">
 			<button class="unidade-cartao" type="button" id="btn-unidade">
 				<span class="icone-redondo"><svg class="i"><use href="#i-pin"/></svg></span>
 				<span class="txt"><span class="rotulo">Unidade de leitura</span><b id="unidade-nome">Escolher unidade</b></span>
@@ -311,7 +316,7 @@ body.travado .toast.visivel { transform: none; }
 			</button>
 		</div>
 
-		<div class="cartao">
+		<div class="cartao" id="cartao-progresso">
 			<div class="progresso">
 				<div class="anel">
 					<svg viewBox="0 0 104 104"><circle class="fundo-anel" cx="52" cy="52" r="42"/><circle class="valor-anel" id="anel" cx="52" cy="52" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg>
@@ -329,10 +334,12 @@ body.travado .toast.visivel { transform: none; }
 			<span class="seta"><svg class="i"><use href="#i-seta-dir"/></svg></span>
 		</button>
 
-		<div class="seccao"><h2>Procurar cliente</h2></div>
-		<button class="pesquisa" type="button" id="atalho-procurar">
-			<svg class="i"><use href="#i-lupa"/></svg><span>Nome, nº contador, telefone, rua…</span>
-		</button>
+		<div id="bloco-procurar">
+			<div class="seccao"><h2>Procurar cliente</h2></div>
+			<button class="pesquisa" type="button" id="atalho-procurar">
+				<svg class="i"><use href="#i-lupa"/></svg><span>Nome, nº contador, telefone, rua…</span>
+			</button>
+		</div>
 	</section>
 
 	<!-- Rota -->
@@ -606,8 +613,11 @@ body.travado .toast.visivel { transform: none; }
 		atualizarContadores();
 	}
 
+	const rotuloTodas = () => (S.ctx && S.ctx.ver_todas ? "Todas as unidades" : "Todas as minhas unidades");
+
 	async function escolherUnidade() {
-		const opcoes = [{ valor: "", rotulo: "Todas as unidades", icone: "pin" }]
+		if (!S.ctx || !S.ctx.unidades.length || S.ctx.unidades.length < 2 && S.unidade) return;
+		const opcoes = (S.ctx.unidades.length > 1 ? [{ valor: "", rotulo: rotuloTodas(), icone: "pin" }] : [])
 			.concat(S.ctx.unidades.map((u) => ({ valor: u, rotulo: u, icone: "pin" })));
 		const v = await escolher("Unidade de leitura", opcoes, S.unidade);
 		if (v === null || v === undefined || v === S.unidade) return;
@@ -623,7 +633,11 @@ body.travado .toast.visivel { transform: none; }
 	}
 
 	function renderInicio() {
-		$("unidade-nome").textContent = S.unidade || "Todas as unidades";
+		const semUnidades = !!S.ctx && !S.ctx.unidades.length && !S.ctx.ver_todas;
+		$("sem-unidades").classList.toggle("oculto", !semUnidades);
+		["cartao-unidade", "cartao-progresso", "bloco-procurar"].forEach((id) => $(id).classList.toggle("oculto", semUnidades));
+		$("btn-unidade").querySelector(".chevron").classList.toggle("oculto", !!S.ctx && S.ctx.unidades.length < 2);
+		$("unidade-nome").textContent = S.unidade || rotuloTodas();
 		$("est-hoje").textContent = S.ctx ? S.ctx.lidas_hoje : 0;
 		const r = S.resumo;
 		const pct = r && r.total ? Math.round((r.lidos * 100) / r.total) : 0;
@@ -686,7 +700,9 @@ body.travado .toast.visivel { transform: none; }
 		$("resultados").innerHTML = r.map((c) => itemCliente(c)).join("");
 		if (r.length) return;
 		dica.innerHTML = '<div class="grande">🤷</div>Nenhum cliente encontrado' + (unidade
-			? " em " + esc(unidade) + '.<br><br><button class="btn sec" style="padding:0 18px" type="button" id="procurar-todas">Procurar em todas as unidades</button>'
+			? " em " + esc(unidade) + (S.ctx.unidades.length > 1 || S.ctx.ver_todas
+				? '.<br><br><button class="btn sec" style="padding:0 18px" type="button" id="procurar-todas">Procurar em ' + esc(rotuloTodas().toLowerCase()) + "</button>"
+				: ".")
 			: ".");
 		dica.classList.remove("oculto");
 		const b = $("procurar-todas");
@@ -1031,6 +1047,7 @@ body.travado .toast.visivel { transform: none; }
 		$("btn-perfil").textContent = iniciais(ctx.utilizador);
 		$("btn-perfil").style.background = cor(ctx.utilizador);
 		if (S.unidade && !ctx.unidades.includes(S.unidade)) { S.unidade = ""; localStorage.removeItem("ces_unidade"); }
+		if (!S.unidade && ctx.unidades.length === 1) { S.unidade = ctx.unidades[0]; localStorage.setItem("ces_unidade", S.unidade); }
 		atualizarContadores();
 		renderInicio();
 		await carregarPendentes();
@@ -1041,7 +1058,7 @@ body.travado .toast.visivel { transform: none; }
 		ligarEventos();
 		try {
 			await iniciarDados();
-			if (!S.unidade && S.ctx.unidades.length) escolherUnidade();
+			if (!S.unidade && S.ctx.unidades.length > 1) escolherUnidade();
 		} catch (e) {
 			toast(e.message, "erro");
 		}
