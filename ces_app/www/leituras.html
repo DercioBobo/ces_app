@@ -178,10 +178,10 @@ nav.abas .contador.verde { background: var(--verde); }
 .consumo.alerta .grande { color: var(--laranja); }
 .consumo.erro { background: var(--vermelho-claro); color: var(--vermelho); }
 
-.chips { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
+.chips { display: flex; gap: 8px; margin: 0 0 10px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
-.chip-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 22px; background: var(--cartao);
-	box-shadow: var(--sombra); font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--texto); flex: none; }
+.chip-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 22px; background: var(--fundo);
+	border: 1px solid var(--linha); font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--texto); flex: none; }
 .chip-btn svg.i { width: 18px; height: 18px; color: var(--p); }
 .chip-btn.ativo { background: var(--laranja); color: #fff; }
 .chip-btn.ativo svg.i { color: #fff; }
@@ -202,6 +202,57 @@ nav.abas .contador.verde { background: var(--verde); }
 .guardar:not(:disabled):active { transform: scale(.985); }
 .spinner { width: 20px; height: 20px; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; animation: girar .7s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
+
+/* compact reading screen on short phones: meter + consumption always visible above the keypad */
+@media (max-height: 760px) {
+	.ecra-topo { padding-bottom: 10px; }
+	.ecra-topo h2 { font-size: 17px; }
+	.info-cliente { margin-top: 6px; gap: 6px; }
+	.info-cliente div { padding: 5px 9px; border-radius: 10px; }
+	.info-cliente b { font-size: 14px; }
+	.ecra-corpo { padding: 10px 14px 6px; }
+	.aviso { padding: 7px 10px; font-size: 13px; margin-bottom: 8px; }
+	.medidor { padding: 9px 12px 11px; border-radius: 16px; }
+	.medidor .topo-med { margin-bottom: 6px; font-size: 11px; }
+	.dig { width: 34px; height: 46px; font-size: 29px; }
+	.consumo { margin-top: 8px; padding: 7px 12px; min-height: 46px; font-size: 13px; }
+	.consumo .grande { font-size: 22px; }
+	.consumo strong { font-size: 14px; }
+	.teclado-zona { padding: 10px 12px calc(10px + var(--fundo-seguro)); border-radius: 20px 20px 0 0; }
+	.chips { margin-bottom: 8px; }
+	.chip-btn { padding: 6px 11px; font-size: 13px; }
+	.teclado { gap: 6px; }
+	.tecla { height: clamp(40px, 6.6vh, 52px); font-size: 23px; border-radius: 12px; }
+	.guardar { height: 48px; margin-top: 8px; font-size: 17px; }
+}
+@media (max-height: 620px) {
+	.ecra-topo { padding-top: calc(4px + var(--topo-seguro)); }
+	.voltar { width: 38px; height: 38px; }
+	.ecra-topo .sub { display: none; }
+	.info-cliente small { font-size: 10px; }
+	.info-cliente b { font-size: 13px; }
+	.dig { width: 31px; height: 40px; font-size: 25px; }
+	.tecla { height: 40px; }
+	.guardar { height: 46px; }
+}
+.sub-curto { display: none; }
+@media (max-height: 590px) {
+	.info-cliente { display: none; }
+	.ecra-topo .sub#l-endereco { display: none; }
+	.ecra-topo .sub-curto { display: block; }
+	.aviso { padding: 5px 9px; font-size: 12px; }
+	.aviso svg.i { width: 16px; height: 16px; }
+}
+@media (max-width: 400px) {
+	.so-largo { display: none; }
+	#chip-historico { margin-left: auto; }
+}
+@media (max-width: 340px) {
+	.chips { gap: 6px; }
+	.chip-btn { padding: 6px 9px; gap: 5px; }
+	.dig { width: 30px; }
+	.digitos { gap: 4px; }
+}
 
 /* ---------- success ---------- */
 .sucesso { position: absolute; inset: 0; z-index: 5; background: linear-gradient(160deg, #0f7a57 0%, #16a272 100%); color: #fff;
@@ -380,7 +431,7 @@ body.travado .toast.visivel { transform: none; }
 	<div class="ecra-topo">
 		<div class="linha">
 			<button class="voltar" type="button" id="btn-voltar" aria-label="Voltar"><svg class="i"><use href="#i-seta-esq"/></svg></button>
-			<div class="titulo"><h2 id="l-nome"></h2><div class="sub" id="l-endereco"></div></div>
+			<div class="titulo"><h2 id="l-nome"></h2><div class="sub" id="l-endereco"></div><div class="sub sub-curto" id="l-curto"></div></div>
 			<a class="voltar oculto" id="l-tel" aria-label="Ligar ao cliente"><svg class="i"><use href="#i-tel"/></svg></a>
 		</div>
 		<div class="info-cliente">
@@ -397,14 +448,14 @@ body.travado .toast.visivel { transform: none; }
 			<div class="digitos" id="digitos"></div>
 		</div>
 		<div class="consumo" id="consumo"></div>
-		<div class="chips">
-			<button class="chip-btn" type="button" id="chip-estado"><svg class="i"><use href="#i-estado"/></svg><span id="chip-estado-txt">Estado</span></button>
-			<button class="chip-btn" type="button" id="chip-estimar"><svg class="i"><use href="#i-olho"/></svg><span id="chip-estimar-txt">Não consegui ler</span></button>
-			<button class="chip-btn" type="button" id="chip-historico"><svg class="i"><use href="#i-relogio"/></svg>Histórico</button>
-		</div>
 	</div>
 
 	<div class="teclado-zona">
+		<div class="chips">
+			<button class="chip-btn" type="button" id="chip-estado"><svg class="i"><use href="#i-estado"/></svg><span id="chip-estado-txt">Estado</span></button>
+			<button class="chip-btn" type="button" id="chip-estimar"><svg class="i"><use href="#i-olho"/></svg><span id="chip-estimar-txt">Não consegui ler</span></button>
+			<button class="chip-btn" type="button" id="chip-historico" aria-label="Histórico"><svg class="i"><use href="#i-relogio"/></svg><span class="so-largo">Histórico</span></button>
+		</div>
 		<div class="teclado" id="teclado">
 			<button class="tecla" type="button" data-k="1">1</button><button class="tecla" type="button" data-k="2">2</button><button class="tecla" type="button" data-k="3">3</button>
 			<button class="tecla" type="button" data-k="4">4</button><button class="tecla" type="button" data-k="5">5</button><button class="tecla" type="button" data-k="6">6</button>
@@ -784,8 +835,11 @@ body.travado .toast.visivel { transform: none; }
 	function renderCabecalho() {
 		const c = S.cliente;
 		$("l-nome").textContent = c.nome || c.name;
-		$("l-endereco").textContent = endereco(c) || c.name;
+		const sub = endereco(c) || (c.name !== (c.nome || c.name) ? c.name : "");
+		$("l-endereco").textContent = sub;
+		$("l-endereco").classList.toggle("oculto", !sub);
 		$("l-contador").textContent = c.numero_contador || "–";
+		$("l-curto").textContent = [c.numero_contador ? "Contador " + c.numero_contador : "", endereco(c)].filter(Boolean).join(" · ");
 		$("l-anterior").textContent = num(c.ultima_leitura);
 		$("l-media").textContent = c.media_consumo ? num(c.media_consumo) + " m³" : "–";
 		const tel = $("l-tel");

@@ -114,7 +114,6 @@ def criar_facturas(processamento):
 	doc = frappe.get_doc(PROCESSAMENTO, processamento)
 	config = get_config()
 	minimo = cint(doc.minima_leitura) or config.consumo_minimo
-	due_date = add_days(nowdate(), config.dias_vencimento)
 
 	linhas = [r for r in doc.leituras_table if r.customer]
 	existentes = set()
@@ -144,11 +143,15 @@ def criar_facturas(processamento):
 				itens = calcular_escaloes(consumo, minimo, config)
 				itens.append({"item_code": config.item_taxa_fixa, "qty": 1})
 
+				# posting date = the day the invoice is created; due N days later
+				hoje = nowdate()
 				factura = frappe.get_doc(
 					{
 						"doctype": "Sales Invoice",
 						"customer": row.customer,
-						"due_date": due_date,
+						"posting_date": hoje,
+						"due_date": add_days(hoje, config.dias_vencimento),
+						"custom_processamento_de_facturas": processamento,
 						"custom_ultima_leitura": consumo,
 						"custom_data_da_ultima_leitura": row.data_da_leitura,
 						"taxes_and_charges": config.modelo_impostos,
@@ -174,10 +177,28 @@ def criar_facturas(processamento):
 
 		_progresso(i, total, _("A criar facturas..."), processamento)
 
+	# Ready to print: Impressao de Facturas with this run's invoices
+	impressao = []
+	try:
+		from ces_app.impressao import criar_ou_actualizar
+
+		nome = criar_ou_actualizar(processamento)
+		frappe.db.commit()
+		if nome:
+			impressao.append(get_link_to_form("Impressao de Facturas", nome))
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title=f"Impressão de Facturas - {processamento}", message=frappe.get_traceback())
+
 	_resumo(
 		processamento,
 		_("Criação de Facturas concluída"),
-		[(_("Facturas criadas"), criadas), (_("Já existentes"), ja_existentes), (_("Com erro"), erros)],
+		[
+			(_("Facturas criadas"), criadas),
+			(_("Já existentes"), ja_existentes),
+			(_("Com erro"), erros),
+			(_("Pronto para imprimir"), impressao),
+		],
 	)
 
 

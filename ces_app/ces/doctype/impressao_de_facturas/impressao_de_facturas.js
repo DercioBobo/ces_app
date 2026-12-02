@@ -1,60 +1,37 @@
 // Copyright (c) 2026, Dércio Bobo and contributors
 // For license information, please see license.txt
 
-// was Client Script "Impressao de facturas"
+// Invoices are listed on the server (ces_app/impressao.py): no 1000 limit,
+// drafts and submitted, in delivery route order. An Impressao is also created
+// automatically when Criar Facturas finishes.
 
 frappe.ui.form.on("Impressao de Facturas", {
 	listar_facturas(frm) {
-		const tem_datas = frm.doc.from_date && frm.doc.to_date;
-		const tem_modificacao = frm.doc.modified_from && frm.doc.modified_to;
+		frm.call({
+			method: "listar_facturas",
+			doc: frm.doc,
+			freeze: true,
+			freeze_message: __("A listar facturas..."),
+		}).then(() => frm.dirty());
+	},
 
-		if (!tem_datas && !tem_modificacao) {
-			frappe.msgprint(
-				__('Por favor, selecione a "Data Inicial" e "Data Final" ou a "Data de Modificação Inicial" e "Data de Modificação Final".')
-			);
-			return;
-		}
-
-		const filters = [["docstatus", "=", 0]];
-
-		if (tem_datas) {
-			filters.push(["posting_date", ">=", frm.doc.from_date]);
-			filters.push(["posting_date", "<=", frm.doc.to_date]);
-		}
-		if (tem_modificacao) {
-			filters.push(["modified", ">=", frm.doc.modified_from + " 00:00:00"]);
-			filters.push(["modified", "<=", frm.doc.modified_to + " 23:59:59"]);
-		}
-		if (frm.doc.unidade_de_leitura) {
-			filters.push(["custom_unidade_de_leitura", "=", frm.doc.unidade_de_leitura]);
-		}
-
-		frappe.call({
-			method: "frappe.client.get_list",
-			args: {
-				doctype: "Sales Invoice",
-				filters: filters,
-				fields: ["name", "customer", "posting_date", "grand_total"],
-				order_by: "posting_date asc",
-				limit_page_length: 1000,
-			},
-			callback(r) {
-				if (!r.message || !r.message.length) {
-					frappe.msgprint(__("Nenhuma fatura encontrada para os filtros selecionados."));
-					return;
-				}
-
-				frm.clear_table("invoice_list_table");
-				r.message.forEach((invoice) => {
-					const row = frm.add_child("invoice_list_table");
-					row.invoice = invoice.name;
-					row.customer = invoice.customer;
-					row.posting_date = invoice.posting_date;
-					row.grand_total = invoice.grand_total;
+	processamento_de_facturas(frm) {
+		if (!frm.doc.processamento_de_facturas) return;
+		frappe.db
+			.get_value("Processamento de Facturas", frm.doc.processamento_de_facturas, [
+				"data_inicio",
+				"data_fim",
+				"unidade_de_leitura",
+				"periodo_de_facturacao",
+			])
+			.then(({ message: p }) => {
+				if (!p) return;
+				frm.set_value({
+					from_date: p.data_inicio,
+					to_date: p.data_fim,
+					unidade_de_leitura: p.unidade_de_leitura,
+					periodo_de_facturacao: p.periodo_de_facturacao,
 				});
-				frm.refresh_field("invoice_list_table");
-				frappe.msgprint(__("Faturas listadas com sucesso."));
-			},
-		});
+			});
 	},
 });

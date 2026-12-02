@@ -8,6 +8,7 @@ from frappe.utils import cint, getdate
 
 from ces_app.ces.doctype.ces_configuracoes.ces_configuracoes import get_config
 from ces_app import facturacao
+from ces_app.impressao import periodo_de
 
 
 class ProcessamentodeFacturas(Document):
@@ -17,6 +18,10 @@ class ProcessamentodeFacturas(Document):
 
 		if self.data_inicio and self.data_fim and getdate(self.data_inicio) > getdate(self.data_fim):
 			frappe.throw(_("A Data de Início não pode ser posterior à Data de Fim."))
+
+		# readings of November bill "Outubro": the month before the readings
+		if self.data_inicio and not self.periodo_de_facturacao:
+			self.periodo_de_facturacao = periodo_de(self.data_inicio)
 
 	def _validar_periodo(self):
 		if not self.data_inicio or not self.data_fim:

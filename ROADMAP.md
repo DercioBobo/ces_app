@@ -23,6 +23,11 @@ ideas for later. Tick items as they are finished.
       last readings, invoices, payments and fines
 - [x] **Painel do Gestor** (`/app/painel-ces`) — month by month: to-do list, readings progress,
       billed vs collected, debts (aging, by unit, top debtors), alerts, readers, billing runs
+- [x] Fined draft invoices **submitted automatically 30 days after the fine** (setting in
+      CeS Configuracoes) + patch for the existing backlog
+- [x] **Printing linked to the billing run** (improvement B): Criar Facturas creates the
+      Impressão with its invoices and the período (month before the readings); listing on the
+      server — no 1000 limit, drafts + submitted, delivery route order
 
 ## To check on the server
 
@@ -42,6 +47,10 @@ ideas for later. Tick items as they are finished.
 - [ ] Open **Alertas de Consumo** for last month and check the alerts make sense; tune the
       thresholds in CeS Configuracoes → Alertas de Consumo
 - [ ] Open a few customers and check the **Histórico CeS** panel (debt, invoices, payments, chart)
+- [ ] After migrate, check the backlog job ran: fined drafts older than 30 days are submitted
+      (Error Log → "Submeter factura com multa" for any that failed)
+- [ ] Next billing run: check the Impressão is created automatically, with the right período
+      and all invoices, and that the print still looks right
 - [ ] Open the **Painel do Gestor** for the last few months and compare the totals with the
       existing reports (Valor Faturado, Dividas, Cobranças do mês)
 
@@ -55,6 +64,22 @@ ideas for later. Tick items as they are finished.
 - Fines (multa) are applied **only to draft invoices**, so everything goes on the same
   invoice. No debit notes.
 - No photo of the meter on readings — the reader just types the value.
+
+## Open questions
+
+- [ ] Show draft invoices as "por submeter" in the Painel / customer history? (drafts are not
+      in ERPNext's receivables until submitted)
+- [ ] Unread customers are billed 5 m³ (consumo mínimo) but the readers' estimate default is
+      6 m³ (estimativa em massa) — should both be 5?
+- [ ] Should the automatic submission respect the "limite de submissão" (5000)?
+
+## Billing improvements (next)
+
+- [ ] **C — PDF generated on the server in the background** (no browser freeze), attached to the
+      Impressão; optionally one PDF per reading unit
+- [ ] **A — Fecho do mês**: choose the month → readings + unread customers at the minimum in one
+      click → Criar Facturas
+- [ ] **D — Painel shows the month's stage**: read → billed → printed → submitted
 
 ## Ideas for later
 

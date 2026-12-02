@@ -26,6 +26,22 @@ frappe.ui.form.on("Processamento de Facturas", {
 				unidade_de_leitura: frm.doc.unidade_de_leitura || "",
 			});
 		});
+
+		if (!frm.is_new()) {
+			frm.add_custom_button(__("Impressão de Facturas"), () => {
+				frappe
+					.xcall("ces_app.impressao.abrir_impressao", { processamento: frm.doc.name })
+					.then((nome) => frappe.set_route("Form", "Impressao de Facturas", nome));
+			});
+		}
+	},
+
+	// readings of November bill "Outubro 2026" (the month before the readings)
+	data_inicio(frm) {
+		if (!frm.doc.data_inicio) return;
+		frappe.xcall("ces_app.impressao.get_periodo", { data: frm.doc.data_inicio }).then((periodo) => {
+			frm.set_value("periodo_de_facturacao", periodo);
+		});
 	},
 
 	onload(frm) {
