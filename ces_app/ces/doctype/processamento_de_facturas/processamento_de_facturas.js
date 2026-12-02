@@ -17,6 +17,17 @@ ces.get_config =
 	};
 
 frappe.ui.form.on("Processamento de Facturas", {
+	refresh(frm) {
+		// Check unusual readings before billing them
+		frm.add_custom_button(__("Alertas de Consumo"), () => {
+			frappe.set_route("query-report", "Alertas de Consumo", {
+				from_date: frm.doc.data_inicio || frappe.datetime.month_start(),
+				to_date: frm.doc.data_fim || frappe.datetime.get_today(),
+				unidade_de_leitura: frm.doc.unidade_de_leitura || "",
+			});
+		});
+	},
+
 	onload(frm) {
 		if (frm.is_new() && !frm.doc.minima_leitura) {
 			ces.get_config().then((cfg) => frm.set_value("minima_leitura", cfg.consumo_minimo));

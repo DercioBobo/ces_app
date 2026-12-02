@@ -15,6 +15,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, cint, get_first_day, get_fullname, nowdate
 
+from ces_app.alertas import media_consumo
 from ces_app.ces.doctype.ces_configuracoes.ces_configuracoes import get_config
 
 LEITURA = "Leitura De Contador"
@@ -147,6 +148,8 @@ def get_contexto():
 		"estimativa_padrao": config.estimativa_em_massa,
 		"motivo_padrao": config.motivo_estimativa_em_massa,
 		"dias_verificacao": config.dias_verificacao_leitura,
+		"fator_consumo_alto": config.fator_consumo_alto or 3,
+		"consumo_minimo_alerta": config.consumo_minimo_alerta,
 		"lidas_hoje": _contar_minhas_hoje(),
 	}
 
@@ -214,8 +217,7 @@ def get_cliente(customer):
 		order_by="data_da_leitura desc, creation desc",
 		limit=4,
 	)
-	reais = [cint(h.diferenca_das_leituras) for h in historico if not h.estimar][:3]
-	cliente.media_consumo = round(sum(reais) / len(reais)) if reais else 0
+	cliente.media_consumo = media_consumo(historico)
 	cliente.historico = historico
 
 	dias = get_config().dias_verificacao_leitura

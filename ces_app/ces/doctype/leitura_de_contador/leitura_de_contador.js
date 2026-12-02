@@ -15,6 +15,10 @@ ces.get_config =
 	};
 
 frappe.ui.form.on("Leitura De Contador", {
+	refresh(frm) {
+		mostrar_alertas(frm);
+	},
+
 	nova_leitura(frm) {
 		calcular_diferenca(frm);
 	},
@@ -90,4 +94,18 @@ async function check_existing_reading(frm, trigger_field) {
 				}
 			);
 		});
+}
+
+// Consumption alerts (ces_app/alertas.py): high consumption, stopped meter, repeated estimates, meter state
+function mostrar_alertas(frm) {
+	frm.set_intro("");
+	if (frm.is_new() || !frm.doc.customer) return;
+
+	frappe.xcall("ces_app.alertas.alertas_da_leitura", { name: frm.doc.name }).then((alertas) => {
+		if (!alertas || !alertas.length) return;
+		const html = alertas
+			.map((a) => `<b>${frappe.utils.escape_html(__(a.alerta))}:</b> ${frappe.utils.escape_html(a.detalhe)}`)
+			.join("<br>");
+		frm.set_intro(html, alertas.some((a) => a.alerta === "Consumo alto") ? "red" : "orange");
+	});
 }

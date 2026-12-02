@@ -18,6 +18,7 @@ after_install = "ces_app.install.after_install"
 
 doctype_js = {
 	"Sales Invoice": "public/js/sales_invoice.js",
+	"Customer": "public/js/customer.js",
 }
 
 # Document Events
@@ -54,7 +55,8 @@ fixtures = [
 	{"dt": "Custom Field", "filters": _ces},
 	{"dt": "Property Setter", "filters": _ces},
 	{"dt": "Print Format", "filters": _ces},
-	{"dt": "Report", "filters": _ces},
+	# Reports built in the UI only; standard reports live in ces/report/
+	{"dt": "Report", "filters": [["module", "=", "CeS"], ["is_standard", "=", "No"]]},
 	# Roles: CeS Leitor (readings), CeS Faturação (billing), CeS Gestor (everything + settings).
 	# Role Profiles are NOT fixtures: saving one locks it and queues a job, so
 	# re-importing them on every migrate fails. See ces_app.install.create_role_profiles.

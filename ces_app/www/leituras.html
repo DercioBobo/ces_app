@@ -815,7 +815,8 @@ body.travado .toast.visivel { transform: none; }
 		if (r.nova == null) return "vazio";
 		if (r.consumo < 0) return "erro";
 		const media = int(S.cliente.media_consumo);
-		return media > 0 && r.consumo > media * 3 ? "alto" : "ok";
+		const fator = parseFloat(S.ctx.fator_consumo_alto) || 3;
+		return media > 0 && r.consumo > media * fator && r.consumo >= int(S.ctx.consumo_minimo_alerta) ? "alto" : "ok";
 	}
 
 	let ultimoComprimento = 0;

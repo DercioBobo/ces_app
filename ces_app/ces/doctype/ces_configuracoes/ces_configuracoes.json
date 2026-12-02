@@ -32,7 +32,13 @@
   "dias_verificacao_leitura",
   "col_leituras",
   "estimativa_em_massa",
-  "motivo_estimativa_em_massa"
+  "motivo_estimativa_em_massa",
+  "sec_alertas",
+  "fator_consumo_alto",
+  "consumo_minimo_alerta",
+  "col_alertas",
+  "leituras_contador_parado",
+  "estimativas_seguidas"
  ],
  "fields": [
   {
@@ -227,11 +233,47 @@
    "options": "Motivo De Estimativa",
    "default": "Sem Leitura",
    "reqd": 1
+  },
+  {
+   "fieldname": "sec_alertas",
+   "fieldtype": "Section Break",
+   "label": "Alertas de Consumo",
+   "description": "Usados no relatório Alertas de Consumo, no formulário da leitura e na página dos leitores."
+  },
+  {
+   "default": "3",
+   "fieldname": "fator_consumo_alto",
+   "fieldtype": "Float",
+   "label": "Consumo alto: vezes acima da média",
+   "description": "Ex.: 3 = alerta quando o consumo é mais de 3 vezes a média das últimas leituras reais."
+  },
+  {
+   "default": "10",
+   "fieldname": "consumo_minimo_alerta",
+   "fieldtype": "Int",
+   "label": "Consumo alto: mínimo (m³)",
+   "description": "Consumos abaixo deste valor nunca geram alerta de consumo alto."
+  },
+  {
+   "fieldname": "col_alertas",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "3",
+   "fieldname": "leituras_contador_parado",
+   "fieldtype": "Int",
+   "label": "Contador parado: leituras seguidas com consumo 0"
+  },
+  {
+   "default": "3",
+   "fieldname": "estimativas_seguidas",
+   "fieldtype": "Int",
+   "label": "Estimativas seguidas para alerta"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-03 10:00:00.000000",
+ "modified": "2026-12-05 10:00:00.000000",
  "module": "CeS",
  "name": "CeS Configuracoes",
  "owner": "Administrator",
