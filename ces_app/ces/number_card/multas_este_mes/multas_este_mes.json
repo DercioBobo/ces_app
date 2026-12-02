@@ -1,0 +1,20 @@
+{
+ "color": "#7575FF",
+ "creation": "2026-12-03 10:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Sales Invoice",
+ "dynamic_filters_json": "[]",
+ "filters_json": "[[\"Sales Invoice\", \"docstatus\", \"!=\", \"2\"], [\"Sales Invoice\", \"custom_multa_aplicada\", \"=\", \"1\"], [\"Sales Invoice\", \"custom_data_aplicacao_multa\", \"Timespan\", \"this month\"]]",
+ "function": "Count",
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Multas Este Mês",
+ "modified": "2026-12-03 10:00:00.000000",
+ "module": "CeS",
+ "name": "Multas Este Mês",
+ "owner": "Administrator",
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Monthly",
+ "type": "Document Type"
+}

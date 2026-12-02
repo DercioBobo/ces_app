@@ -1,0 +1,20 @@
+{
+ "color": "#29CD42",
+ "creation": "2026-12-03 10:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Leitura De Contador",
+ "dynamic_filters_json": "[]",
+ "filters_json": "[[\"Leitura De Contador\", \"docstatus\", \"=\", \"1\"], [\"Leitura De Contador\", \"data_da_leitura\", \"Timespan\", \"this month\"]]",
+ "function": "Count",
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Leituras Este Mês",
+ "modified": "2026-12-03 10:00:00.000000",
+ "module": "CeS",
+ "name": "Leituras Este Mês",
+ "owner": "Administrator",
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Monthly",
+ "type": "Document Type"
+}

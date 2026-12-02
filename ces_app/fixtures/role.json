@@ -1,0 +1,23 @@
+[
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "modified": "2026-12-03 10:00:00.000000",
+  "name": "CeS Leitor",
+  "role_name": "CeS Leitor"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "modified": "2026-12-03 10:00:00.000000",
+  "name": "CeS Faturação",
+  "role_name": "CeS Faturação"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "modified": "2026-12-03 10:00:00.000000",
+  "name": "CeS Gestor",
+  "role_name": "CeS Gestor"
+ }
+]

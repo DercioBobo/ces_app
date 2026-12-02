@@ -23,7 +23,7 @@ class AtribuicaodeContador(Document):
 		customer.custom_numero_do_contador = self.numero
 		customer.custom_ultima_leitura_do_contador = cint(self.leitura_inicial)
 		customer.custom_estado_do_contador = "Ativo"
-		customer.save()
+		customer.save(ignore_permissions=True)  # system update, not a user edit
 
 	def on_cancel(self):
 		"""Restore the old meter, unless the customer has since received another one."""
@@ -39,4 +39,4 @@ class AtribuicaodeContador(Document):
 		customer.custom_numero_do_contador = self.numero_do_contador
 		customer.custom_ultima_leitura_do_contador = cint(self.ultima_leitura)
 		customer.custom_estado_do_contador = self.estado_do_contador or ""
-		customer.save()
+		customer.save(ignore_permissions=True)  # system update, not a user edit

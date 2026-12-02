@@ -17,7 +17,7 @@ class LeituraDeContador(Document):
 			return
 		customer = frappe.get_doc("Customer", self.customer)
 		customer.custom_estado_do_contador = self.estado_contador
-		customer.save()
+		customer.save(ignore_permissions=True)  # system update, not a user edit
 
 	def on_submit(self):
 		# was Server Script "Adicionar Leitura no Cliente" (After Submit)
@@ -25,7 +25,7 @@ class LeituraDeContador(Document):
 			return
 		customer = frappe.get_doc("Customer", self.customer)
 		customer.custom_ultima_leitura_do_contador = self.nova_leitura
-		customer.save()
+		customer.save(ignore_permissions=True)  # system update, not a user edit
 
 	def on_cancel(self):
 		"""Undo on_submit: give the customer back the reading it had before this one,
@@ -35,7 +35,7 @@ class LeituraDeContador(Document):
 
 		customer = frappe.get_doc("Customer", self.customer)
 		customer.custom_ultima_leitura_do_contador = cint(self.leitura_previa)
-		customer.save()
+		customer.save(ignore_permissions=True)  # system update, not a user edit
 
 	def _existe_leitura_posterior(self):
 		base = {"customer": self.customer, "docstatus": 1, "name": ["!=", self.name]}

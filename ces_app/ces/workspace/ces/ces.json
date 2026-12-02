@@ -1,0 +1,401 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"NbrnTP3fAb\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Resumo</b></span>\", \"col\": 12}}, {\"id\": \"nFbmOHnKYa\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Leituras Este Mês\", \"col\": 4}}, {\"id\": \"XRvj7uff0L\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Leituras em Rascunho\", \"col\": 4}}, {\"id\": \"YTH8xIZM1J\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Facturas Vencidas\", \"col\": 4}}, {\"id\": \"RcoreogrNw\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Valor Vencido por Receber\", \"col\": 4}}, {\"id\": \"wmq6OLkTkx\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Multas Este Mês\", \"col\": 4}}, {\"id\": \"9NIQ0Wobtq\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"n62tOy4Cqp\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Acesso Rápido</b></span>\", \"col\": 12}}, {\"id\": \"IqK3yn9Ffc\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Leituras\", \"col\": 3}}, {\"id\": \"gMXAdx9G81\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Leitura em Massa\", \"col\": 3}}, {\"id\": \"aSQHqNgAC7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Processamento de Facturas\", \"col\": 3}}, {\"id\": \"2qFl41sNLj\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Impressão de Facturas\", \"col\": 3}}, {\"id\": \"VHWGaub52Z\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Facturas\", \"col\": 3}}, {\"id\": \"td26fEeVVh\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Atribuição de Contador\", \"col\": 3}}, {\"id\": \"DIq2AnHTmt\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Clientes\", \"col\": 3}}, {\"id\": \"9OBGhnuKon\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Configurações\", \"col\": 3}}, {\"id\": \"eNo41eoPni\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"6JDWYlgAAC\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Menu</b></span>\", \"col\": 12}}, {\"id\": \"TP9gyv1plB\", \"type\": \"card\", \"data\": {\"card_name\": \"Leituras\", \"col\": 4}}, {\"id\": \"Arp5B1Id9Z\", \"type\": \"card\", \"data\": {\"card_name\": \"Facturação\", \"col\": 4}}, {\"id\": \"850kEnydx9\", \"type\": \"card\", \"data\": {\"card_name\": \"Contadores e Clientes\", \"col\": 4}}, {\"id\": \"qWCA79ISjs\", \"type\": \"card\", \"data\": {\"card_name\": \"Relatórios\", \"col\": 4}}, {\"id\": \"8JHUdKF0j7\", \"type\": \"card\", \"data\": {\"card_name\": \"Configuração\", \"col\": 4}}]",
+ "creation": "2026-12-03 10:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "list",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "CeS",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Leituras",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Leitura De Contador",
+   "link_count": 0,
+   "link_to": "Leitura De Contador",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Leitura Em Massa",
+   "link_count": 0,
+   "link_to": "Leitura Em Massa",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Unidade De Leitura",
+   "link_count": 0,
+   "link_to": "Unidade De Leitura",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Motivo De Estimativa",
+   "link_count": 0,
+   "link_to": "Motivo De Estimativa",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Facturação",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Processamento de Facturas",
+   "link_count": 0,
+   "link_to": "Processamento de Facturas",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Impressao de Facturas",
+   "link_count": 0,
+   "link_to": "Impressao de Facturas",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Invoice",
+   "link_count": 0,
+   "link_to": "Sales Invoice",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Payment Entry",
+   "link_count": 0,
+   "link_to": "Payment Entry",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Contadores e Clientes",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Customer",
+   "link_count": 0,
+   "link_to": "Customer",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Atribuicao de Contador",
+   "link_count": 0,
+   "link_to": "Atribuicao de Contador",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Relatórios",
+   "link_count": 10,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Relatorio de leituras",
+   "link_count": 0,
+   "link_to": "Relatorio de leituras",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "Leitura De Contador",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Clientes - Relatorio",
+   "link_count": 0,
+   "link_to": "Clientes - Relatorio",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "Customer",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Dividas",
+   "link_count": 0,
+   "link_to": "Dividas",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "Sales Invoice",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Faturas Não Pagas",
+   "link_count": 0,
+   "link_to": "Faturas Não Pagas",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "Sales Invoice",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Valor Faturado",
+   "link_count": 0,
+   "link_to": "Valor Faturado",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "Sales Invoice",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Valor Total Faturado",
+   "link_count": 0,
+   "link_to": "Valor Total Faturado",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "Sales Invoice",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Faturas em metros cubicos",
+   "link_count": 0,
+   "link_to": "Faturas em metros cubicos",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "Sales Invoice",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Faturas em Metro Cubicos- Pagas",
+   "link_count": 0,
+   "link_to": "Faturas em Metro Cubicos- Pagas",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "Sales Invoice",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Cobranças do mês",
+   "link_count": 0,
+   "link_to": "Cobranças do mês",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "Sales Invoice",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Cobranças do mês Não Pagas",
+   "link_count": 0,
+   "link_to": "Cobranças do mês Não Pagas",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "Sales Invoice",
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Configuração",
+   "link_count": 1,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "CeS Configuracoes",
+   "link_count": 0,
+   "link_to": "CeS Configuracoes",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-03 10:00:00.000000",
+ "module": "CeS",
+ "name": "CeS",
+ "number_cards": [
+  {
+   "label": "Leituras Este Mês",
+   "number_card_name": "Leituras Este Mês"
+  },
+  {
+   "label": "Leituras em Rascunho",
+   "number_card_name": "Leituras em Rascunho"
+  },
+  {
+   "label": "Facturas Vencidas",
+   "number_card_name": "Facturas Vencidas"
+  },
+  {
+   "label": "Valor Vencido por Receber",
+   "number_card_name": "Valor Vencido por Receber"
+  },
+  {
+   "label": "Multas Este Mês",
+   "number_card_name": "Multas Este Mês"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "CeS Leitor"
+  },
+  {
+   "role": "CeS Faturação"
+  },
+  {
+   "role": "CeS Gestor"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 1.0,
+ "shortcuts": [
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Leituras",
+   "link_to": "Leitura De Contador",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Leitura em Massa",
+   "link_to": "Leitura Em Massa",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Processamento de Facturas",
+   "link_to": "Processamento de Facturas",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Impressão de Facturas",
+   "link_to": "Impressao de Facturas",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Facturas",
+   "link_to": "Sales Invoice",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "Atribuição de Contador",
+   "link_to": "Atribuicao de Contador",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "Clientes",
+   "link_to": "Customer",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Configurações",
+   "link_to": "CeS Configuracoes",
+   "type": "DocType"
+  }
+ ],
+ "title": "CeS",
+ "type": "Workspace"
+}

@@ -1,0 +1,20 @@
+{
+ "color": "#CB2929",
+ "creation": "2026-12-03 10:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Sales Invoice",
+ "dynamic_filters_json": "[]",
+ "filters_json": "[[\"Sales Invoice\", \"docstatus\", \"=\", \"1\"], [\"Sales Invoice\", \"status\", \"=\", \"Overdue\"]]",
+ "function": "Count",
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Facturas Vencidas",
+ "modified": "2026-12-03 10:00:00.000000",
+ "module": "CeS",
+ "name": "Facturas Vencidas",
+ "owner": "Administrator",
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Monthly",
+ "type": "Document Type"
+}

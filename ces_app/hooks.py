@@ -55,6 +55,10 @@ fixtures = [
 	{"dt": "Property Setter", "filters": _ces},
 	{"dt": "Print Format", "filters": _ces},
 	{"dt": "Report", "filters": _ces},
+	# Roles: CeS Leitor (readings), CeS Faturação (billing), CeS Gestor (everything + settings).
+	# Role Profiles bundle them with the ERPNext roles each job needs.
+	{"dt": "Role", "filters": [["name", "in", ["CeS Leitor", "CeS Faturação", "CeS Gestor"]]]},
+	{"dt": "Role Profile", "filters": [["name", "in", ["CeS Leitor", "CeS Faturação", "CeS Gestor"]]]},
 	# Role Permission Manager changes (Custom DocPerm has no module field)
 	{
 		"dt": "Custom DocPerm",
