@@ -1,0 +1,107 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "custom": 0,
+ "default_print_format": "Printview",
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "from_date",
+  "to_date",
+  "listar_facturas",
+  "modified_from",
+  "modified_to",
+  "column_break_zepa",
+  "unidade_de_leitura",
+  "periodo_de_facturacao",
+  "section_break_gpxz",
+  "invoice_list_table",
+  "naming_series"
+ ],
+ "fields": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "De"
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "Até"
+  },
+  {
+   "fieldname": "listar_facturas",
+   "fieldtype": "Button",
+   "label": "Listar Facturas"
+  },
+  {
+   "fieldname": "modified_from",
+   "fieldtype": "Date",
+   "label": "Modified from"
+  },
+  {
+   "fieldname": "modified_to",
+   "fieldtype": "Date",
+   "label": "Modified to"
+  },
+  {
+   "fieldname": "column_break_zepa",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "unidade_de_leitura",
+   "fieldtype": "Link",
+   "label": "Unidade De Leitura",
+   "options": "Unidade De Leitura"
+  },
+  {
+   "fieldname": "periodo_de_facturacao",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Periodo de Facturacao",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_gpxz",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "invoice_list_table",
+   "fieldtype": "Table",
+   "label": "Lista de Facturas",
+   "options": "Invoice List Table"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Naming Series",
+   "options": "Impressao-.YY.MM.-.##",
+   "default": "Impressao-.YY.MM.-.##"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-02 15:00:00.000000",
+ "module": "CeS",
+ "name": "Impressao de Facturas",
+ "naming_rule": "By \"Naming Series\" field",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

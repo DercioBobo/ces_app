@@ -1,0 +1,39 @@
+# Copyright (c) 2026, Dércio Bobo and contributors
+# For license information, please see license.txt
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+from frappe.utils import cint
+
+
+class LeituraDeContador(Document):
+	def validate(self):
+		self.calcular_leituras()
+
+	def on_update(self):
+		# was Server Script "Adicionar estado no cliente" (After Save)
+		if not self.customer:
+			return
+		customer = frappe.get_doc("Customer", self.customer)
+		customer.custom_estado_do_contador = self.estado_contador
+		customer.save()
+
+	def on_submit(self):
+		# was Server Script "Adicionar Leitura no Cliente" (After Submit)
+		if not self.customer:
+			return
+		customer = frappe.get_doc("Customer", self.customer)
+		customer.custom_ultima_leitura_do_contador = self.nova_leitura
+		customer.save()
+
+	def calcular_leituras(self):
+		"""Server-side version of the form logic, so readings created by
+		code (e.g. Leitura Em Massa) or imports are calculated too."""
+		if self.estimar and self.valor_a_estimar and not self.nova_leitura:
+			self.nova_leitura = cint(self.leitura_previa) + cint(self.valor_a_estimar)
+
+		if self.nova_leitura and self.leitura_previa:
+			if cint(self.nova_leitura) < cint(self.leitura_previa):
+				frappe.throw(_('A "Nova Leitura" deve ser maior ou igual a "Leitura Prévia".'))
+			self.diferenca_das_leituras = cint(self.nova_leitura) - cint(self.leitura_previa)

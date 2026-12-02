@@ -1,0 +1,46 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "custom": 0,
+ "docstatus": 0,
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "customer",
+  "diferenca_das_leituras",
+  "data_da_leitura"
+ ],
+ "fields": [
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Cliente",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "diferenca_das_leituras",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Diferença das Leituras"
+  },
+  {
+   "fieldname": "data_da_leitura",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Data da Leitura"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-02 15:00:00.000000",
+ "module": "CeS",
+ "name": "Leituras Table",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

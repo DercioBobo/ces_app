@@ -1,0 +1,446 @@
+[
+ {
+  "add_total_row": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": "{\"filters\":[[\"Leitura De Contador\",\"data_da_leitura\",\"!=\",\"2025-03-23\",false],[\"Leitura De Contador\",\"docstatus\",\"=\",\"1\",false]],\"fields\":[[\"name\",\"Leitura De Contador\"],[\"docstatus\",\"Leitura De Contador\"],[\"customer\",\"Leitura De Contador\"],[\"data_da_leitura\",\"Leitura De Contador\"],[\"leitura_previa\",\"Leitura De Contador\"],[\"nova_leitura\",\"Leitura De Contador\"],[\"diferenca_das_leituras\",\"Leitura De Contador\"],[\"estimar\",\"Leitura De Contador\"]],\"order_by\":\"`tabLeitura De Contador`.`modified` desc\",\"add_totals_row\":0,\"page_length\":5000,\"column_widths\":{\"name\":120,\"docstatus\":120,\"customer\":120,\"data_da_leitura\":120,\"leitura_previa\":120,\"nova_leitura\":120,\"diferenca_das_leituras\":120,\"estimar\":120},\"group_by\":null}",
+  "letter_head": null,
+  "modified": "2025-03-23 07:59:50.879650",
+  "module": "CeS",
+  "name": "Relatorio de leituras",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Leitura De Contador",
+  "reference_report": null,
+  "report_name": "Relatorio de leituras",
+  "report_script": null,
+  "report_type": "Report Builder",
+  "roles": [
+   {
+    "parent": "Relatorio de leituras",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "System Manager"
+   },
+   {
+    "parent": "Relatorio de leituras",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Manager"
+   },
+   {
+    "parent": "Relatorio de leituras",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Customer"
+   }
+  ]
+ },
+ {
+  "add_total_row": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": "{\"filters\":[],\"fields\":[[\"name\",\"Customer\"],[\"custom_conta_contrato\",\"Customer\"],[\"custom_unidade_de_leitura\",\"Customer\"],[\"custom_numero_do_contador\",\"Customer\"],[\"custom_rua\",\"Customer\"],[\"custom_ultima_leitura_do_contador\",\"Customer\"]],\"order_by\":\"`tabCustomer`.`modified` desc\",\"add_totals_row\":0,\"page_length\":2500,\"column_widths\":{\"name\":120,\"custom_conta_contrato\":120,\"custom_unidade_de_leitura\":120,\"custom_numero_do_contador\":156,\"custom_rua\":214,\"custom_ultima_leitura_do_contador\":120},\"group_by\":null}",
+  "letter_head": null,
+  "modified": "2025-06-16 04:58:40.647974",
+  "module": "CeS",
+  "name": "Clientes - Relatorio",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Customer",
+  "reference_report": null,
+  "report_name": "Clientes - Relatorio",
+  "report_script": null,
+  "report_type": "Report Builder",
+  "roles": [
+   {
+    "parent": "Clientes - Relatorio",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Clientes - Relatorio",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Stock Manager"
+   },
+   {
+    "parent": "Clientes - Relatorio",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Clientes - Relatorio",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Sales User"
+   },
+   {
+    "parent": "Clientes - Relatorio",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Sales Manager"
+   },
+   {
+    "parent": "Clientes - Relatorio",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Stock User"
+   },
+   {
+    "parent": "Clientes - Relatorio",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Sales Master Manager"
+   },
+   {
+    "parent": "Clientes - Relatorio",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Manager"
+   },
+   {
+    "parent": "Clientes - Relatorio",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Customer"
+   }
+  ]
+ },
+ {
+  "add_total_row": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": "{}",
+  "letter_head": null,
+  "modified": "2025-07-24 01:42:06.800189",
+  "module": "CeS",
+  "name": "Dividas",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Dividas",
+  "report_script": null,
+  "report_type": "Report Builder",
+  "roles": [
+   {
+    "parent": "Dividas",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "System Manager"
+   }
+  ]
+ },
+ {
+  "add_total_row": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": "{\"filters\":[[\"Sales Invoice\",\"status\",\"=\",\"Paid\"]],\"fields\":[[\"name\",\"Sales Invoice\"],[\"docstatus\",\"Sales Invoice\"],[\"status\",\"Sales Invoice\"],[\"company\",\"Sales Invoice\"],[\"customer\",\"Sales Invoice\"],[\"grand_total\",\"Sales Invoice\"],[\"currency\",\"Sales Invoice\"]],\"order_by\":\"`tabSales Invoice`.`modified` desc\",\"add_totals_row\":true,\"page_length\":5000,\"column_widths\":{\"name\":120,\"status\":120,\"company\":120,\"customer\":120,\"grand_total\":120,\"currency\":120},\"group_by\":null}",
+  "letter_head": null,
+  "modified": "2025-08-25 07:40:22.246748",
+  "module": "CeS",
+  "name": "Valor Faturado",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Valor Faturado",
+  "report_script": null,
+  "report_type": "Report Builder",
+  "roles": [
+   {
+    "parent": "Valor Faturado",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Valor Faturado",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Valor Faturado",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Customer"
+   }
+  ]
+ },
+ {
+  "add_total_row": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": "{\"filters\":[[\"Sales Invoice\",\"status\",\"not in\",[\"Return\",\"Paid\",\"Partly\",\"Paid\",\"Cancelled\",null],false]],\"fields\":[[\"name\",\"Sales Invoice\"],[\"docstatus\",\"Sales Invoice\"],[\"status\",\"Sales Invoice\"],[\"company\",\"Sales Invoice\"],[\"customer\",\"Sales Invoice\"],[\"grand_total\",\"Sales Invoice\"],[\"currency\",\"Sales Invoice\"]],\"order_by\":\"`tabSales Invoice`.`modified` desc\",\"add_totals_row\":true,\"page_length\":5000,\"column_widths\":{\"name\":120,\"status\":120,\"company\":120,\"customer\":120,\"grand_total\":120,\"currency\":120},\"group_by\":null}",
+  "letter_head": null,
+  "modified": "2026-07-22 07:25:58.845790",
+  "module": "CeS",
+  "name": "Faturas Não Pagas",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Faturas Não Pagas",
+  "report_script": null,
+  "report_type": "Report Builder",
+  "roles": [
+   {
+    "parent": "Faturas Não Pagas",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Faturas Não Pagas",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Faturas Não Pagas",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Customer"
+   }
+  ]
+ },
+ {
+  "add_total_row": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": "{\"filters\":[[\"Sales Invoice\",\"status\",\"=\",\"Unpaid\"]],\"fields\":[[\"name\",\"Sales Invoice\"],[\"customer\",\"Sales Invoice\"],[\"company\",\"Sales Invoice\"],[\"customer_name\",\"Sales Invoice\"],[\"status\",\"Sales Invoice\"],[\"custom_ultima_leitura\",\"Sales Invoice\"]],\"order_by\":\"`tabSales Invoice`.`modified` desc\",\"add_totals_row\":true,\"page_length\":5000,\"column_widths\":{\"name\":120,\"customer\":120,\"company\":120,\"customer_name\":120,\"status\":120,\"custom_ultima_leitura\":120},\"group_by\":null}",
+  "letter_head": null,
+  "modified": "2025-08-06 03:13:12.286458",
+  "module": "CeS",
+  "name": "Faturas em metros cubicos",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Faturas em metros cubicos",
+  "report_script": null,
+  "report_type": "Report Builder",
+  "roles": [
+   {
+    "parent": "Faturas em metros cubicos",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Faturas em metros cubicos",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Faturas em metros cubicos",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Customer"
+   }
+  ]
+ },
+ {
+  "add_total_row": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": "{\"filters\":[[\"Sales Invoice\",\"status\",\"=\",\"Paid\"]],\"fields\":[[\"name\",\"Sales Invoice\"],[\"docstatus\",\"Sales Invoice\"],[\"customer\",\"Sales Invoice\"],[\"company\",\"Sales Invoice\"],[\"customer_name\",\"Sales Invoice\"],[\"status\",\"Sales Invoice\"],[\"custom_ultima_leitura\",\"Sales Invoice\"]],\"order_by\":\"`tabSales Invoice`.`modified` desc\",\"add_totals_row\":true,\"page_length\":5000,\"column_widths\":{\"name\":120,\"customer\":120,\"company\":120,\"customer_name\":120,\"status\":120,\"custom_ultima_leitura\":120},\"group_by\":null}",
+  "letter_head": null,
+  "modified": "2025-08-06 03:12:55.111227",
+  "module": "CeS",
+  "name": "Faturas em Metro Cubicos- Pagas",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Faturas em Metro Cubicos- Pagas",
+  "report_script": null,
+  "report_type": "Report Builder",
+  "roles": [
+   {
+    "parent": "Faturas em Metro Cubicos- Pagas",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Faturas em Metro Cubicos- Pagas",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Faturas em Metro Cubicos- Pagas",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Customer"
+   }
+  ]
+ },
+ {
+  "add_total_row": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": "{\"filters\":[[\"Sales Invoice\",\"status\",\"!=\",\"Cancelled\",false],[\"Sales Invoice\",\"posting_date\",\"Between\",[\"2026-07-01\",\"2026-07-31\"],false]],\"fields\":[[\"name\",\"Sales Invoice\"],[\"docstatus\",\"Sales Invoice\"],[\"title\",\"Sales Invoice\"],[\"customer\",\"Sales Invoice\"],[\"company\",\"Sales Invoice\"],[\"grand_total\",\"Sales Invoice\"],[\"status\",\"Sales Invoice\"],[\"currency\",\"Sales Invoice\"],[\"customer_name\",\"Sales Invoice\"],[\"base_grand_total\",\"Sales Invoice\"],[\"outstanding_amount\",\"Sales Invoice\"],[\"due_date\",\"Sales Invoice\"],[\"is_return\",\"Sales Invoice\"]],\"order_by\":\"`tabSales Invoice`.`modified` desc\",\"add_totals_row\":true,\"page_length\":5000,\"column_widths\":{\"name\":120,\"title\":120,\"customer\":120,\"company\":120,\"grand_total\":151,\"status\":120,\"currency\":120,\"customer_name\":120,\"base_grand_total\":120,\"outstanding_amount\":120,\"due_date\":120,\"is_return\":120},\"group_by\":null}",
+  "letter_head": null,
+  "modified": "2026-07-23 03:21:07.228807",
+  "module": "CeS",
+  "name": "Valor Total Faturado",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Valor Total Faturado",
+  "report_script": null,
+  "report_type": "Report Builder",
+  "roles": [
+   {
+    "parent": "Valor Total Faturado",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Valor Total Faturado",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Valor Total Faturado",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Customer"
+   }
+  ]
+ },
+ {
+  "add_total_row": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": "{\"filters\":[[\"Sales Invoice\",\"status\",\"=\",\"Paid\",false],[\"Sales Invoice\",\"posting_date\",\"Between\",[\"2026-07-01\",\"2026-07-31\"],false]],\"fields\":[[\"name\",\"Sales Invoice\"],[\"docstatus\",\"Sales Invoice\"],[\"title\",\"Sales Invoice\"],[\"customer\",\"Sales Invoice\"],[\"company\",\"Sales Invoice\"],[\"grand_total\",\"Sales Invoice\"],[\"status\",\"Sales Invoice\"],[\"currency\",\"Sales Invoice\"],[\"customer_name\",\"Sales Invoice\"],[\"base_grand_total\",\"Sales Invoice\"],[\"outstanding_amount\",\"Sales Invoice\"],[\"due_date\",\"Sales Invoice\"],[\"is_return\",\"Sales Invoice\"]],\"order_by\":\"`tabSales Invoice`.`modified` desc\",\"add_totals_row\":true,\"page_length\":2500,\"column_widths\":{\"name\":120,\"title\":120,\"customer\":120,\"company\":120,\"grand_total\":120,\"status\":120,\"currency\":120,\"customer_name\":120,\"base_grand_total\":120,\"outstanding_amount\":120,\"due_date\":120,\"is_return\":120},\"group_by\":null}",
+  "letter_head": null,
+  "modified": "2026-07-23 03:17:21.197984",
+  "module": "CeS",
+  "name": "Cobranças do mês",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Cobranças do mês",
+  "report_script": null,
+  "report_type": "Report Builder",
+  "roles": [
+   {
+    "parent": "Cobranças do mês",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Cobranças do mês",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Cobranças do mês",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Customer"
+   }
+  ]
+ },
+ {
+  "add_total_row": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": "{\"filters\":[[\"Sales Invoice\",\"posting_date\",\"Between\",[\"2026-07-01\",\"2026-07-31\"],false],[\"Sales Invoice\",\"status\",\"not in\",[\"Paid\",\"Cancelled\",\"Return\",null],false]],\"fields\":[[\"name\",\"Sales Invoice\"],[\"docstatus\",\"Sales Invoice\"],[\"title\",\"Sales Invoice\"],[\"customer\",\"Sales Invoice\"],[\"company\",\"Sales Invoice\"],[\"grand_total\",\"Sales Invoice\"],[\"status\",\"Sales Invoice\"],[\"currency\",\"Sales Invoice\"],[\"customer_name\",\"Sales Invoice\"],[\"base_grand_total\",\"Sales Invoice\"],[\"outstanding_amount\",\"Sales Invoice\"],[\"due_date\",\"Sales Invoice\"],[\"is_return\",\"Sales Invoice\"]],\"order_by\":\"`tabSales Invoice`.`modified` desc\",\"add_totals_row\":true,\"page_length\":2500,\"column_widths\":{\"name\":120,\"title\":120,\"customer\":120,\"company\":120,\"grand_total\":120,\"status\":120,\"currency\":120,\"customer_name\":120,\"base_grand_total\":120,\"outstanding_amount\":120,\"due_date\":120,\"is_return\":120},\"group_by\":null}",
+  "letter_head": null,
+  "modified": "2026-07-23 03:18:51.860884",
+  "module": "CeS",
+  "name": "Cobranças do mês Não Pagas",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Cobranças do mês Não Pagas",
+  "report_script": null,
+  "report_type": "Report Builder",
+  "roles": [
+   {
+    "parent": "Cobranças do mês Não Pagas",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Cobranças do mês Não Pagas",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Cobranças do mês Não Pagas",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Customer"
+   }
+  ]
+ }
+]

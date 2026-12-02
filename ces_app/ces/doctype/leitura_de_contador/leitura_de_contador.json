@@ -1,0 +1,171 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "custom": 0,
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "customer",
+  "estado_do_contador",
+  "estado_contador",
+  "unidade_de_leitura",
+  "leitura_previa",
+  "utilizador",
+  "column_break_cfti",
+  "data_da_leitura",
+  "estimar",
+  "motivo_de_estimar",
+  "valor_a_estimar",
+  "nova_leitura",
+  "diferenca_das_leituras",
+  "section_break_kyjo",
+  "naming_series",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Cliente",
+   "options": "Customer"
+  },
+  {
+   "fetch_from": "customer.custom_estado_do_contador",
+   "fieldname": "estado_do_contador",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Estado Do Contador",
+   "options": "\nAtivo\nAvariado\nRoubado"
+  },
+  {
+   "fetch_from": "customer.custom_estado_do_contador",
+   "fetch_if_empty": 1,
+   "fieldname": "estado_contador",
+   "fieldtype": "Select",
+   "label": "Estado Do Contador",
+   "options": "\nAtivo\nAvariado\nRoubado"
+  },
+  {
+   "fetch_from": "customer.custom_unidade_de_leitura",
+   "fieldname": "unidade_de_leitura",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Unidade de Leitura",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "customer.custom_ultima_leitura_do_contador",
+   "fieldname": "leitura_previa",
+   "fieldtype": "Int",
+   "label": "Leitura Previa",
+   "read_only": 1
+  },
+  {
+   "default": "User",
+   "fieldname": "utilizador",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Utilizador",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_cfti",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "data_da_leitura",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Data Da Leitura"
+  },
+  {
+   "default": "0",
+   "fieldname": "estimar",
+   "fieldtype": "Check",
+   "label": "Estimar"
+  },
+  {
+   "depends_on": "eval:doc.estimar",
+   "fieldname": "motivo_de_estimar",
+   "fieldtype": "Link",
+   "label": "Motivo De Estimar",
+   "options": "Motivo De Estimativa"
+  },
+  {
+   "depends_on": "eval:doc.estimar",
+   "fieldname": "valor_a_estimar",
+   "fieldtype": "Int",
+   "label": "Valor a Estimar"
+  },
+  {
+   "fieldname": "nova_leitura",
+   "fieldtype": "Int",
+   "in_standard_filter": 1,
+   "label": "Leitura do contador"
+  },
+  {
+   "fieldname": "diferenca_das_leituras",
+   "fieldtype": "Int",
+   "in_standard_filter": 1,
+   "label": "Diferenca das Leituras",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_kyjo",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Serie",
+   "options": "Leitura-.YY.-.##",
+   "default": "Leitura-.YY.-.##"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Leitura De Contador",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  }
+ ],
+ "hide_toolbar": 1,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-02 15:00:00.000000",
+ "module": "CeS",
+ "name": "Leitura De Contador",
+ "naming_rule": "By \"Naming Series\" field",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "customer",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

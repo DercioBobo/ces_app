@@ -1,0 +1,254 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sec_faturacao",
+  "dias_vencimento",
+  "item_taxa_fixa",
+  "col_faturacao",
+  "limite_submissao",
+  "limite_confirmacao_clientes",
+  "sec_escaloes",
+  "consumo_minimo",
+  "escalao_2_quantidade",
+  "col_escaloes",
+  "item_escalao_1",
+  "item_escalao_2",
+  "item_escalao_3",
+  "sec_impostos",
+  "modelo_impostos",
+  "descricao_iva",
+  "col_impostos",
+  "conta_iva",
+  "taxa_iva",
+  "sec_multa",
+  "multa_automatica",
+  "percentagem_multa",
+  "col_multa",
+  "item_multa",
+  "sec_leituras",
+  "dias_verificacao_leitura",
+  "col_leituras",
+  "estimativa_em_massa",
+  "motivo_estimativa_em_massa"
+ ],
+ "fields": [
+  {
+   "fieldname": "sec_faturacao",
+   "fieldtype": "Section Break",
+   "label": "Faturação"
+  },
+  {
+   "fieldname": "dias_vencimento",
+   "fieldtype": "Int",
+   "label": "Dias até ao Vencimento",
+   "default": "15",
+   "description": "Data de vencimento das facturas criadas = hoje + N dias.",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_taxa_fixa",
+   "fieldtype": "Link",
+   "label": "Item de Taxa Fixa",
+   "options": "Item",
+   "default": "Serv-04",
+   "description": "Linha fixa (qtd 1) adicionada a cada factura criada.",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_faturacao",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "limite_submissao",
+   "fieldtype": "Currency",
+   "label": "Limite para Submissão em Massa",
+   "default": "5000",
+   "description": "\"Submeter Facturas\" só submete facturas com total até este valor.",
+   "reqd": 1
+  },
+  {
+   "fieldname": "limite_confirmacao_clientes",
+   "fieldtype": "Int",
+   "label": "Confirmar acima de N Clientes",
+   "default": "50",
+   "description": "\"Processar Clientes Sem Facturas\" pede confirmação quando vai adicionar mais clientes do que isto.",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sec_escaloes",
+   "fieldtype": "Section Break",
+   "label": "Escalões de Consumo",
+   "description": "O consumo é dividido pelos escalões por ordem: primeiro o Escalão 1, depois o 2, e o resto no 3."
+  },
+  {
+   "fieldname": "consumo_minimo",
+   "fieldtype": "Int",
+   "label": "Consumo Mínimo / Quantidade do Escalão 1",
+   "default": "5",
+   "description": "Consumo mínimo facturado e quantidade máxima do Escalão 1. Valor inicial de \"Minima Leitura\" nos novos Processamentos.",
+   "reqd": 1
+  },
+  {
+   "fieldname": "escalao_2_quantidade",
+   "fieldtype": "Int",
+   "label": "Quantidade do Escalão 2",
+   "default": "10",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_escaloes",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "item_escalao_1",
+   "fieldtype": "Link",
+   "label": "Item do Escalão 1",
+   "options": "Item",
+   "default": "Serv-01",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_escalao_2",
+   "fieldtype": "Link",
+   "label": "Item do Escalão 2",
+   "options": "Item",
+   "default": "Serv-02",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_escalao_3",
+   "fieldtype": "Link",
+   "label": "Item do Escalão 3",
+   "options": "Item",
+   "default": "Serv-03",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sec_impostos",
+   "fieldtype": "Section Break",
+   "label": "Impostos"
+  },
+  {
+   "fieldname": "modelo_impostos",
+   "fieldtype": "Link",
+   "label": "Modelo de Impostos",
+   "options": "Sales Taxes and Charges Template",
+   "default": "IVA (75% * 16%) - CeS",
+   "reqd": 1
+  },
+  {
+   "fieldname": "descricao_iva",
+   "fieldtype": "Data",
+   "label": "Descrição do IVA",
+   "default": "IVA (75% * 16%)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_impostos",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "conta_iva",
+   "fieldtype": "Link",
+   "label": "Conta do IVA",
+   "options": "Account",
+   "default": "443233 - IVA (75% * 16%) - CeS",
+   "reqd": 1
+  },
+  {
+   "fieldname": "taxa_iva",
+   "fieldtype": "Percent",
+   "label": "Taxa do IVA (%)",
+   "default": "12",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sec_multa",
+   "fieldtype": "Section Break",
+   "label": "Multa por Atraso"
+  },
+  {
+   "fieldname": "multa_automatica",
+   "fieldtype": "Check",
+   "label": "Aplicar Multa Automaticamente (diariamente)",
+   "default": "1",
+   "description": "Todos os dias, aplica a multa às facturas em rascunho que já venceram."
+  },
+  {
+   "fieldname": "percentagem_multa",
+   "fieldtype": "Percent",
+   "label": "Percentagem da Multa (%)",
+   "default": "20",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_multa",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "item_multa",
+   "fieldtype": "Link",
+   "label": "Item da Multa",
+   "options": "Item",
+   "default": "Serv-05",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sec_leituras",
+   "fieldtype": "Section Break",
+   "label": "Leituras"
+  },
+  {
+   "fieldname": "dias_verificacao_leitura",
+   "fieldtype": "Int",
+   "label": "Dias para Verificar Leitura Duplicada",
+   "default": "10",
+   "description": "Ao registar uma leitura, avisa se o cliente já tem outra nos N dias anteriores.",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_leituras",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "estimativa_em_massa",
+   "fieldtype": "Int",
+   "label": "Valor Estimado na Leitura em Massa",
+   "default": "6",
+   "reqd": 1
+  },
+  {
+   "fieldname": "motivo_estimativa_em_massa",
+   "fieldtype": "Link",
+   "label": "Motivo da Estimativa na Leitura em Massa",
+   "options": "Motivo De Estimativa",
+   "default": "Sem Leitura",
+   "reqd": 1
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-02 16:00:00.000000",
+ "module": "CeS",
+ "name": "CeS Configuracoes",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

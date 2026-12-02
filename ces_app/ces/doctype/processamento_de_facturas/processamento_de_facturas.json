@@ -1,0 +1,151 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "custom": 0,
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_mcqr",
+  "data",
+  "amended_from",
+  "naming_series",
+  "processar_leituras",
+  "processar_clientes",
+  "criar_facturas",
+  "submeter_facturas",
+  "minima_leitura",
+  "column_break_ccjy",
+  "tipo_de_processamento",
+  "data_inicio",
+  "data_fim",
+  "unidade_de_leitura",
+  "section_break_dlmo",
+  "leituras_table"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_mcqr",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "data",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Processamento de Facturas",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Naming_series",
+   "options": "ProcessFT-.{data}.-.##",
+   "default": "ProcessFT-.{data}.-.##"
+  },
+  {
+   "depends_on": "eval:doc.docstatus!=1",
+   "fieldname": "processar_leituras",
+   "fieldtype": "Button",
+   "label": "Processar Leituras"
+  },
+  {
+   "depends_on": "eval:doc.docstatus !=1\n",
+   "fieldname": "processar_clientes",
+   "fieldtype": "Button",
+   "label": "Processar Clientes Sem Facturas"
+  },
+  {
+   "depends_on": "eval:doc.docstatus==1",
+   "fieldname": "criar_facturas",
+   "fieldtype": "Button",
+   "label": "Criar Facturas"
+  },
+  {
+   "depends_on": "eval:doc.docstatus==1",
+   "fieldname": "submeter_facturas",
+   "fieldtype": "Button",
+   "label": "Submeter Facturas"
+  },
+  {
+   "fieldname": "minima_leitura",
+   "fieldtype": "Data",
+   "label": "Minima Leitura",
+   "description": "Valor inicial vem de CeS Configuracoes (Consumo Mínimo)."
+  },
+  {
+   "fieldname": "column_break_ccjy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tipo_de_processamento",
+   "fieldtype": "Select",
+   "label": "Tipo de Processamento",
+   "options": "Data\nUnidade de Leitura"
+  },
+  {
+   "fieldname": "data_inicio",
+   "fieldtype": "Date",
+   "label": "Data de Inicio"
+  },
+  {
+   "fieldname": "data_fim",
+   "fieldtype": "Date",
+   "label": "Data de Fim"
+  },
+  {
+   "depends_on": "eval:doc.tipo_de_processamento == \"Unidade de Leitura\"",
+   "fieldname": "unidade_de_leitura",
+   "fieldtype": "Link",
+   "label": "Unidade de Leitura",
+   "options": "Unidade De Leitura"
+  },
+  {
+   "fieldname": "section_break_dlmo",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "leituras_table",
+   "fieldtype": "Table",
+   "label": "Leituras",
+   "options": "Leituras Table"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-02 15:00:00.000000",
+ "module": "CeS",
+ "name": "Processamento de Facturas",
+ "naming_rule": "By \"Naming Series\" field",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

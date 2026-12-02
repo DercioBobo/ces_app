@@ -1,0 +1,14 @@
+.DS_Store
+*.pyc
+*.egg-info
+*.swp
+tags
+node_modules
+__pycache__
+.idea/
+
+# raw material from the server (not part of the app)
+/_export/
+/ces_export/
+/server scripts/
+/outout.txt

@@ -1,0 +1,54 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "custom": 0,
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_bfo2",
+  "processamento_de_facturas",
+  "data_da_leitura"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_bfo2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "processamento_de_facturas",
+   "fieldtype": "Link",
+   "label": "Processamento de Facturas",
+   "options": "Processamento de Facturas"
+  },
+  {
+   "fieldname": "data_da_leitura",
+   "fieldtype": "Date",
+   "label": "Data Da Leitura",
+   "default": "Today",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-02 15:00:00.000000",
+ "module": "CeS",
+ "name": "Leitura Em Massa",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

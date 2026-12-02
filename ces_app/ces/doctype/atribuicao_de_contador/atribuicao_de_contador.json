@@ -1,0 +1,137 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "custom": 0,
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "data",
+  "dados_do_cliente_column",
+  "cliente",
+  "conta_contrato",
+  "column_break_gzxg",
+  "area_operacional",
+  "bairro",
+  "dados_do_antigo_contador_section",
+  "numero_do_contador",
+  "estado_do_contador",
+  "column_break_nxuf",
+  "unidade_de_leitura",
+  "ultima_leitura",
+  "dados_do_novo_contador",
+  "numero",
+  "leitura_inicial"
+ ],
+ "fields": [
+  {
+   "fieldname": "data",
+   "fieldtype": "Date",
+   "label": "Data"
+  },
+  {
+   "fieldname": "dados_do_cliente_column",
+   "fieldtype": "Section Break",
+   "label": "Dados Do Cliente"
+  },
+  {
+   "fieldname": "cliente",
+   "fieldtype": "Link",
+   "label": "Cliente",
+   "options": "Customer"
+  },
+  {
+   "fetch_from": "cliente.custom_conta_contrato",
+   "fieldname": "conta_contrato",
+   "fieldtype": "Data",
+   "label": "Conta Contrato"
+  },
+  {
+   "fieldname": "column_break_gzxg",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "cliente.custom_area_operacional",
+   "fieldname": "area_operacional",
+   "fieldtype": "Data",
+   "label": "Area Operacional"
+  },
+  {
+   "fetch_from": "cliente.custom_bairro",
+   "fieldname": "bairro",
+   "fieldtype": "Data",
+   "label": "Bairro"
+  },
+  {
+   "fieldname": "dados_do_antigo_contador_section",
+   "fieldtype": "Section Break",
+   "label": "Dados do Antigo Contador"
+  },
+  {
+   "fetch_from": "cliente.custom_numero_do_contador",
+   "fieldname": "numero_do_contador",
+   "fieldtype": "Data",
+   "label": "Numero do contador"
+  },
+  {
+   "fetch_from": "cliente.custom_estado_do_contador",
+   "fieldname": "estado_do_contador",
+   "fieldtype": "Data",
+   "label": "Estado Do contador"
+  },
+  {
+   "fieldname": "column_break_nxuf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "cliente.custom_unidade_de_leitura",
+   "fieldname": "unidade_de_leitura",
+   "fieldtype": "Data",
+   "label": "Unidade De Leitura"
+  },
+  {
+   "fetch_from": "cliente.custom_ultima_leitura_do_contador",
+   "fieldname": "ultima_leitura",
+   "fieldtype": "Data",
+   "label": "Ultima Leitura"
+  },
+  {
+   "fieldname": "dados_do_novo_contador",
+   "fieldtype": "Section Break",
+   "label": "Dados do novo Contador"
+  },
+  {
+   "fieldname": "numero",
+   "fieldtype": "Data",
+   "label": "Número"
+  },
+  {
+   "default": "0",
+   "fieldname": "leitura_inicial",
+   "fieldtype": "Data",
+   "label": "Leitura Inicial"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-02 15:00:00.000000",
+ "module": "CeS",
+ "name": "Atribuicao de Contador",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
