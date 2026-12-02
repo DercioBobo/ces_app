@@ -36,6 +36,11 @@ def before_install():
 	row is deleted: DocTypes, reports, scripts and all data are left untouched,
 	and the module is re-created immediately afterwards under ces_app.
 	"""
+	# The app->modules map is cached in Redis. If it was cached before ces_app was
+	# added to the bench, install-app syncs none of this app's DocTypes.
+	frappe.cache.delete_value(["app_modules", "installed_app_modules"])
+	frappe.setup_module_map()
+
 	if frappe.db.exists("Module Def", "CeS") and frappe.db.get_value("Module Def", "CeS", "app_name") != "ces_app":
 		frappe.db.delete("Module Def", {"name": "CeS"})
 
