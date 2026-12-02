@@ -1,0 +1,16 @@
+{
+	"name": "CeS Leituras",
+	"short_name": "Leituras",
+	"description": "Registo de leituras de contadores de água",
+	"start_url": "/leituras",
+	"scope": "/",
+	"display": "standalone",
+	"orientation": "portrait",
+	"background_color": "#f1f4f8",
+	"theme_color": "#0b4f8a",
+	"lang": "pt",
+	"icons": [
+		{ "src": "/assets/ces_app/leituras/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+		{ "src": "/assets/ces_app/leituras/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+	]
+}

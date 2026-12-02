@@ -2,219 +2,427 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b5cab">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b4f8a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Leituras">
+<link rel="manifest" href="/assets/ces_app/leituras/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/assets/ces_app/leituras/icon.svg">
+<link rel="apple-touch-icon" href="/assets/ces_app/leituras/icon.svg">
 <title>Leituras · CeS</title>
 <script>window.frappe = window.frappe || {};</script>
 <!-- csrf_token -->
 {% raw %}
 <style>
 :root {
-	--azul: #0b5cab; --azul-claro: #e8f1fb; --verde: #1a7f37; --verde-claro: #e6f4ea;
-	--laranja: #b35900; --laranja-claro: #fff1e0; --vermelho: #c62828; --vermelho-claro: #fdecea;
-	--texto: #1d2733; --cinza: #6b7785; --linha: #e3e7ec; --fundo: #f4f6f8;
+	--p: #0b62b0; --p-claro: #e7f1fb; --p-med: #cfe3f7;
+	--verde: #12805c; --verde-claro: #e3f5ee;
+	--laranja: #b45d00; --laranja-claro: #fff2e0;
+	--vermelho: #c62828; --vermelho-claro: #fdeceb;
+	--texto: #13212f; --suave: #5f6f80; --tenue: #94a3b3; --linha: #e6ebf1;
+	--fundo: #f1f4f8; --cartao: #fff;
+	--sombra: 0 1px 2px rgba(16,40,70,.06), 0 4px 14px rgba(16,40,70,.06);
+	--raio: 18px;
+	--nav: 64px;
+	--topo-seguro: env(safe-area-inset-top, 0px);
+	--fundo-seguro: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--fundo); color: var(--texto);
-	font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-button, input, select { font: inherit; color: inherit; }
+	font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+	-webkit-font-smoothing: antialiased; overscroll-behavior-y: none; }
+body.travado { overflow: hidden; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+a { color: inherit; }
 .oculto { display: none !important; }
+.num { font-variant-numeric: tabular-nums; }
+svg.i { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-header { position: sticky; top: 0; z-index: 10; background: var(--azul); color: #fff;
-	padding: 10px 14px calc(10px) 14px; padding-top: calc(10px + env(safe-area-inset-top)); }
-.topo { display: flex; align-items: center; gap: 10px; }
-.topo h1 { font-size: 19px; margin: 0; flex: 1; }
-.topo .user { font-size: 13px; opacity: .85; text-align: right; }
-.topo .sair { background: transparent; border: 1px solid rgba(255,255,255,.5); color: #fff;
-	border-radius: 8px; padding: 4px 10px; font-size: 13px; }
-.unidade { margin-top: 8px; width: 100%; padding: 9px 10px; border-radius: 10px; border: 0; font-size: 15px; color: var(--texto); background: #fff; }
+/* ---------- top bar ---------- */
+.barra-topo { position: sticky; top: 0; z-index: 20; color: #fff;
+	background: linear-gradient(135deg, #0b4f8a 0%, #0b6fc2 100%);
+	padding: calc(12px + var(--topo-seguro)) 18px 14px; }
+.barra-topo .linha { display: flex; align-items: center; gap: 12px; }
+.barra-topo .titulo { flex: 1; min-width: 0; }
+.barra-topo .ola { font-size: 13px; opacity: .8; }
+.barra-topo h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.avatar-btn { width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,.18); color: #fff; font-weight: 700; font-size: 15px;
+	display: grid; place-items: center; border: 2px solid rgba(255,255,255,.35); }
+.offline { position: sticky; top: 0; z-index: 21; background: #3b2a00; color: #ffd98a; font-size: 13px; text-align: center; padding: 6px; }
 
-nav.tabs { display: flex; background: #fff; border-bottom: 1px solid var(--linha); position: sticky; top: var(--altura-header, 96px); z-index: 9; }
-nav.tabs button { flex: 1; border: 0; background: none; padding: 12px 4px; font-weight: 600; color: var(--cinza);
-	border-bottom: 3px solid transparent; }
-nav.tabs button.ativo { color: var(--azul); border-bottom-color: var(--azul); }
-.badge { display: inline-block; min-width: 22px; padding: 1px 7px; border-radius: 11px; background: var(--azul-claro);
-	color: var(--azul); font-size: 13px; margin-left: 4px; }
+main { padding: 16px 16px calc(var(--nav) + var(--fundo-seguro) + 24px); max-width: 640px; margin: 0 auto; }
+.pagina { display: none; animation: surgir .25s ease; }
+.pagina.ativa { display: block; }
+@keyframes surgir { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-main { padding: 12px 12px 120px; max-width: 640px; margin: 0 auto; }
+/* ---------- cards ---------- */
+.cartao { background: var(--cartao); border-radius: var(--raio); box-shadow: var(--sombra); padding: 16px; margin-bottom: 14px; }
+.rotulo { font-size: 12px; font-weight: 600; color: var(--suave); text-transform: uppercase; letter-spacing: .5px; }
+.seccao { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 4px 10px; }
+.seccao h2 { font-size: 17px; margin: 0; }
+.seccao button { color: var(--p); font-weight: 600; font-size: 14px; }
+
+.unidade-cartao { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+.icone-redondo { width: 44px; height: 44px; border-radius: 14px; background: var(--p-claro); color: var(--p); display: grid; place-items: center; flex: none; }
+.unidade-cartao .txt { flex: 1; min-width: 0; }
+.unidade-cartao b { display: block; font-size: 17px; }
+.chevron { color: var(--tenue); }
+
+.progresso { display: flex; align-items: center; gap: 18px; }
+.anel { position: relative; width: 104px; height: 104px; flex: none; }
+.anel svg { width: 104px; height: 104px; transform: rotate(-90deg); }
+.anel circle { fill: none; stroke-width: 10; }
+.anel .fundo-anel { stroke: var(--p-claro); }
+.anel .valor-anel { stroke: var(--verde); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1); }
+.anel .centro { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.anel .centro b { font-size: 24px; display: block; line-height: 1; }
+.anel .centro small { font-size: 11px; color: var(--suave); }
+.estatisticas { flex: 1; display: grid; gap: 12px; }
+.estat b { font-size: 22px; display: block; line-height: 1.1; }
+.estat span { font-size: 13px; color: var(--suave); }
+
+.continuar { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; color: #fff; border-radius: var(--raio);
+	padding: 16px; background: linear-gradient(135deg, #12805c, #19a06f); box-shadow: 0 6px 18px rgba(18,128,92,.28); }
+.continuar .txt { flex: 1; min-width: 0; }
+.continuar small { display: block; opacity: .85; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.continuar b { display: block; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.continuar .seta { width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,.2); display: grid; place-items: center; flex: none; }
+.continuar:active, .item:active, .unidade-cartao:active { transform: scale(.985); }
+
 .pesquisa { position: relative; }
-.pesquisa input { width: 100%; padding: 14px 14px; font-size: 17px; border-radius: 12px; border: 1px solid var(--linha); background: #fff; }
-.dica { color: var(--cinza); font-size: 14px; text-align: center; padding: 24px 12px; }
+.pesquisa > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--tenue); }
+.pesquisa input { width: 100%; height: 52px; border-radius: 16px; border: 1.5px solid transparent; background: var(--cartao); box-shadow: var(--sombra);
+	padding: 0 16px 0 46px; font-size: 16px; outline: none; transition: border-color .15s; -webkit-appearance: none; }
+.pesquisa input:focus { border-color: var(--p); }
+button.pesquisa { display: block; width: 100%; text-align: left; }
+button.pesquisa span { display: flex; align-items: center; height: 52px; border-radius: 16px; background: var(--cartao); box-shadow: var(--sombra); padding-left: 46px; color: var(--tenue); }
 
-.lista { list-style: none; margin: 10px 0 0; padding: 0; }
-.lista li { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--linha);
-	display: flex; gap: 10px; align-items: center; cursor: pointer; }
-.lista li:active { background: var(--azul-claro); }
-.lista .info { flex: 1; min-width: 0; }
-.lista .nome { font-weight: 600; }
-.lista .det { color: var(--cinza); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chip { font-size: 12px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+/* ---------- lists ---------- */
+.lista { list-style: none; margin: 12px 0 0; padding: 0; }
+.item { display: flex; align-items: center; gap: 12px; background: var(--cartao); border-radius: 16px; padding: 12px 14px; margin-bottom: 8px;
+	box-shadow: var(--sombra); width: 100%; text-align: left; transition: transform .1s; }
+.av { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; font-weight: 700; font-size: 15px; flex: none; color: #fff; }
+.item .txt { flex: 1; min-width: 0; }
+.item .nome { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .sub { color: var(--suave); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .dir { text-align: right; flex: none; }
+.item .dir b { display: block; font-size: 17px; }
+.item .dir small { color: var(--suave); font-size: 12px; }
+.ordem { font-size: 12px; color: var(--tenue); min-width: 20px; text-align: center; flex: none; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+.chip svg.i { width: 14px; height: 14px; }
 .chip.ok { background: var(--verde-claro); color: var(--verde); }
 .chip.est { background: var(--laranja-claro); color: var(--laranja); }
+.vazio-msg { text-align: center; color: var(--suave); padding: 40px 20px; }
+.vazio-msg .grande { font-size: 44px; margin-bottom: 8px; }
+.esqueleto { height: 68px; border-radius: 16px; margin-bottom: 8px;
+	background: linear-gradient(90deg, #e9eef4 0%, #f6f8fb 50%, #e9eef4 100%); background-size: 200% 100%; animation: brilho 1.2s infinite; }
+@keyframes brilho { to { background-position: -200% 0; } }
 
-.progresso { background: #fff; border-radius: 12px; padding: 12px 14px; border: 1px solid var(--linha); }
-.barra { height: 8px; background: var(--linha); border-radius: 4px; overflow: hidden; margin-top: 8px; }
-.barra div { height: 100%; background: var(--verde); width: 0; transition: width .3s; }
+/* ---------- bottom nav ---------- */
+nav.abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(255,255,255,.96); backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--linha); display: flex; padding-bottom: var(--fundo-seguro); }
+nav.abas button { flex: 1; height: var(--nav); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+	color: var(--tenue); font-size: 11px; font-weight: 600; position: relative; }
+nav.abas button.ativa { color: var(--p); }
+nav.abas button.ativa::before { content: ""; position: absolute; top: 0; width: 32px; height: 3px; border-radius: 0 0 3px 3px; background: var(--p); }
+nav.abas .contador { position: absolute; top: 7px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+	background: var(--vermelho); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+nav.abas .contador.verde { background: var(--verde); }
 
-.cartao { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid var(--linha); margin-bottom: 12px; }
-.cartao h2 { margin: 0 0 2px; font-size: 19px; }
-.grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 10px; font-size: 14px; }
-.grelha .rot { color: var(--cinza); font-size: 12px; display: block; }
-.grelha .total { grid-column: 1 / -1; }
-.aviso { border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+/* ---------- reading screen ---------- */
+.ecra { position: fixed; inset: 0; z-index: 40; background: var(--fundo); display: flex; flex-direction: column;
+	transform: translateX(100%); transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s .28s; visibility: hidden; }
+.ecra.aberto { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.ecra-topo { background: linear-gradient(135deg, #0b4f8a 0%, #0b6fc2 100%); color: #fff;
+	padding: calc(8px + var(--topo-seguro)) 8px 14px; flex: none; }
+.ecra-topo .linha { display: flex; align-items: center; gap: 6px; }
+.voltar { width: 44px; height: 44px; display: grid; place-items: center; color: #fff; border-radius: 22px; flex: none; }
+.voltar:active { background: rgba(255,255,255,.15); }
+.ecra-topo .titulo { flex: 1; min-width: 0; }
+.ecra-topo h2 { margin: 0; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ecra-topo .sub { font-size: 13px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.info-cliente { display: flex; gap: 8px; margin: 10px 8px 0; }
+.info-cliente div { flex: 1; background: rgba(255,255,255,.14); border-radius: 12px; padding: 7px 10px; min-width: 0; }
+.info-cliente small { display: block; font-size: 11px; opacity: .8; }
+.info-cliente b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+.ecra-corpo { flex: 1; overflow-y: auto; padding: 14px 16px 10px; -webkit-overflow-scrolling: touch; }
+.aviso { display: flex; gap: 10px; align-items: center; border-radius: 14px; padding: 10px 12px; font-size: 14px; margin-bottom: 10px; }
 .aviso.amarelo { background: var(--laranja-claro); color: var(--laranja); }
-.aviso.vermelho { background: var(--vermelho-claro); color: var(--vermelho); }
-.voltar { background: none; border: 0; color: var(--azul); font-weight: 600; padding: 4px 0 10px; }
+.aviso.verde { background: var(--verde-claro); color: var(--verde); }
 
-label.campo { display: block; font-size: 14px; color: var(--cinza); margin: 12px 0 4px; }
-input.leitura { width: 100%; font-size: 34px; font-weight: 700; padding: 12px 14px; border-radius: 12px;
-	border: 2px solid var(--azul); text-align: center; letter-spacing: 2px; background: #fff; }
-input.leitura:focus { outline: none; box-shadow: 0 0 0 4px var(--azul-claro); }
-input.leitura:disabled { border-color: var(--linha); color: var(--cinza); background: var(--fundo); }
-select.campo, input.campo { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--linha); background: #fff; font-size: 16px; }
-.consumo { text-align: center; margin-top: 10px; font-size: 15px; padding: 8px; border-radius: 10px; background: var(--fundo); }
-.consumo b { font-size: 20px; }
-.consumo.erro { background: var(--vermelho-claro); color: var(--vermelho); }
+.medidor { background: #1b2733; border-radius: 20px; padding: 14px 14px 16px; box-shadow: inset 0 2px 8px rgba(0,0,0,.4), var(--sombra); }
+.medidor .topo-med { display: flex; justify-content: space-between; color: #8fa3b8; font-size: 12px; font-weight: 600; letter-spacing: .4px; margin-bottom: 10px; }
+.digitos { display: flex; justify-content: center; align-items: center; gap: 5px; }
+.dig { width: 38px; height: 56px; border-radius: 8px; background: linear-gradient(#0b1117, #1c2732 50%, #0b1117);
+	color: #fff; font-size: 34px; font-weight: 700; display: grid; place-items: center; font-variant-numeric: tabular-nums;
+	box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 1px 0 rgba(255,255,255,.05); }
+.dig.vazio { color: #34424f; }
+.dig.novo { animation: rolar .18s ease-out; }
+@keyframes rolar { from { transform: translateY(-10px); opacity: .2; } to { transform: none; opacity: 1; } }
+.unidade-m3 { color: #8fa3b8; font-size: 15px; font-weight: 700; margin-left: 6px; }
+.medidor.estimada .dig:not(.vazio) { color: #ffc46b; }
+
+.consumo { margin-top: 12px; border-radius: 14px; padding: 12px 14px; min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+	background: var(--cartao); box-shadow: var(--sombra); font-size: 14px; color: var(--suave); }
+.consumo .grande { font-size: 26px; font-weight: 800; color: var(--texto); white-space: nowrap; }
+.consumo .grande small { font-size: 14px; font-weight: 700; opacity: .75; }
+.consumo strong { font-size: 15px; display: block; }
+.consumo.ok { background: var(--verde-claro); color: var(--verde); }
+.consumo.ok .grande { color: var(--verde); }
 .consumo.alerta { background: var(--laranja-claro); color: var(--laranja); }
+.consumo.alerta .grande { color: var(--laranja); }
+.consumo.erro { background: var(--vermelho-claro); color: var(--vermelho); }
 
-.interruptor { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px; background: var(--fundo); border-radius: 10px; }
-.interruptor input { width: 24px; height: 24px; }
-.foto-btn { width: 100%; margin-top: 14px; padding: 13px; border-radius: 12px; border: 2px dashed var(--azul); background: var(--azul-claro); color: var(--azul); font-weight: 600; }
-.foto-preview { margin-top: 10px; position: relative; }
-.foto-preview img { width: 100%; border-radius: 12px; display: block; }
-.foto-preview button { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.6); color: #fff; border: 0; border-radius: 16px; padding: 6px 12px; }
+.chips { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 22px; background: var(--cartao);
+	box-shadow: var(--sombra); font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--texto); flex: none; }
+.chip-btn svg.i { width: 18px; height: 18px; color: var(--p); }
+.chip-btn.ativo { background: var(--laranja); color: #fff; }
+.chip-btn.ativo svg.i { color: #fff; }
+.chip-btn.mau svg.i { color: var(--vermelho); }
 
-.historico { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-.historico td, .historico th { padding: 5px 4px; border-bottom: 1px solid var(--linha); text-align: left; }
-.historico th { color: var(--cinza); font-weight: 500; }
+.teclado-zona { flex: none; background: var(--cartao); border-radius: 24px 24px 0 0; box-shadow: 0 -4px 20px rgba(16,40,70,.08);
+	padding: 12px 14px calc(12px + var(--fundo-seguro)); }
+.teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tecla { height: clamp(48px, 7.2vh, 62px); border-radius: 14px; background: var(--fundo); font-size: 26px; font-weight: 600;
+	display: grid; place-items: center; transition: background .08s, transform .08s; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.tecla:active { background: var(--p-med); transform: scale(.96); }
+.tecla.fn { color: var(--suave); font-size: 15px; }
+.teclado.bloqueado .tecla { opacity: .3; pointer-events: none; }
+.guardar { margin-top: 10px; width: 100%; height: 56px; border-radius: 16px; background: var(--p); color: #fff; font-size: 18px; font-weight: 700;
+	display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 6px 16px rgba(11,98,176,.3); transition: background .15s; }
+.guardar:disabled { background: #b7c6d6; box-shadow: none; cursor: default; }
+.guardar.a-guardar { background: var(--p); opacity: .85; }
+.guardar:not(:disabled):active { transform: scale(.985); }
+.spinner { width: 20px; height: 20px; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; animation: girar .7s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
 
-.acao { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--linha); z-index: 20; }
-.acao .inner { max-width: 640px; margin: 0 auto; display: flex; gap: 8px; }
-.btn { flex: 1; padding: 15px; border-radius: 12px; border: 0; font-size: 17px; font-weight: 700; }
-.btn.primario { background: var(--azul); color: #fff; }
-.btn.primario:disabled { opacity: .6; }
-.btn.secundario { background: var(--azul-claro); color: var(--azul); }
+/* ---------- success ---------- */
+.sucesso { position: absolute; inset: 0; z-index: 5; background: linear-gradient(160deg, #0f7a57 0%, #16a272 100%); color: #fff;
+	display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+	padding: calc(24px + var(--topo-seguro)) 24px calc(24px + var(--fundo-seguro)); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.sucesso.visivel { opacity: 1; pointer-events: auto; }
+.visto { width: 108px; height: 108px; }
+.visto circle { fill: rgba(255,255,255,.16); stroke: #fff; stroke-width: 3; stroke-dasharray: 320; stroke-dashoffset: 320; }
+.visto path { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80; stroke-dashoffset: 80; }
+.sucesso.visivel .visto circle { animation: tracar .5s ease-out forwards; }
+.sucesso.visivel .visto path { animation: tracar .35s .4s ease-out forwards; }
+@keyframes tracar { to { stroke-dashoffset: 0; } }
+.sucesso h2 { margin: 18px 0 2px; font-size: 24px; }
+.sucesso .cliente { opacity: .9; }
+.sucesso .grande { font-size: 56px; font-weight: 800; margin: 18px 0 0; line-height: 1; }
+.sucesso .grande small { font-size: 22px; font-weight: 700; opacity: .85; }
+.sucesso .rot-consumo { font-size: 13px; opacity: .8; text-transform: uppercase; letter-spacing: .6px; margin-top: 4px; }
+.sucesso .det { opacity: .85; font-size: 14px; margin-top: 10px; }
+.sucesso .botoes { width: 100%; max-width: 420px; margin-top: 34px; display: grid; gap: 10px; }
+.btn-branco { height: 58px; border-radius: 16px; background: #fff; color: var(--verde); font-weight: 700; font-size: 17px; padding: 0 16px;
+	display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.btn-branco span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn-transp { height: 52px; border-radius: 16px; background: rgba(255,255,255,.16); color: #fff; font-weight: 600; font-size: 16px; }
 
-.sucesso { text-align: center; padding: 26px 14px; }
-.sucesso .icone { width: 72px; height: 72px; border-radius: 36px; background: var(--verde); color: #fff; font-size: 40px; line-height: 72px; margin: 0 auto 12px; }
-.sucesso h2 { margin: 0 0 4px; }
+/* ---------- bottom sheet ---------- */
+.sheet-fundo { position: fixed; inset: 0; z-index: 60; background: rgba(10,20,30,0); transition: background .25s; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-fundo.aberto { background: rgba(10,20,30,.45); }
+.sheet { width: 100%; max-width: 640px; max-height: 85vh; overflow-y: auto; background: var(--cartao); border-radius: 24px 24px 0 0;
+	padding: 8px 18px calc(18px + var(--fundo-seguro)); transform: translateY(100%); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.sheet-fundo.aberto .sheet { transform: none; }
+.pega { width: 40px; height: 5px; border-radius: 3px; background: var(--linha); margin: 4px auto 14px; }
+.sheet h3 { margin: 0 0 6px; font-size: 19px; }
+.sheet p { margin: 0 0 16px; color: var(--suave); }
+.sheet .opcao { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 12px; border-radius: 14px; font-size: 16px; }
+.sheet .opcao:active { background: var(--fundo); }
+.sheet .opcao.sel { background: var(--p-claro); color: var(--p); font-weight: 700; }
+.sheet .opcao .marca { margin-left: auto; color: var(--p); display: flex; }
+.sheet .botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.sheet .botoes.um { grid-template-columns: 1fr; }
+.btn { height: 52px; border-radius: 14px; font-weight: 700; font-size: 16px; }
+.btn.prim { background: var(--p); color: #fff; }
+.btn.sec { background: var(--fundo); color: var(--texto); }
+.btn.perigo { background: var(--laranja); color: #fff; }
+.passo { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 8px 0 18px; }
+.passo button { width: 56px; height: 56px; border-radius: 28px; background: var(--fundo); font-size: 28px; font-weight: 600; color: var(--p); }
+.passo button:active { background: var(--p-med); }
+.passo .val { min-width: 110px; text-align: center; font-size: 40px; font-weight: 800; }
+.passo .val small { font-size: 18px; color: var(--suave); }
+.historico { width: 100%; border-collapse: collapse; font-size: 15px; }
+.historico th { text-align: left; font-size: 12px; color: var(--suave); font-weight: 600; text-transform: uppercase; padding: 6px 4px; }
+.historico td { padding: 11px 4px; border-top: 1px solid var(--linha); }
+.historico td:last-child, .historico th:last-child { text-align: right; }
+.perfil { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.perfil .av { width: 52px; height: 52px; border-radius: 26px; font-size: 18px; }
 
-.toast { position: fixed; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 30; max-width: 616px; margin: 0 auto;
-	padding: 12px 14px; border-radius: 12px; color: #fff; background: var(--texto); box-shadow: 0 4px 16px rgba(0,0,0,.2); font-size: 15px; }
+/* ---------- toast ---------- */
+.toast { position: fixed; left: 16px; right: 16px; z-index: 80; bottom: calc(var(--nav) + var(--fundo-seguro) + 14px); max-width: 600px; margin: 0 auto;
+	padding: 13px 16px; border-radius: 14px; color: #fff; background: #1f2d3b; box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: 15px;
+	transform: translateY(20px); opacity: 0; transition: all .22s; pointer-events: none; }
+.toast.visivel { transform: none; opacity: 1; }
 .toast.erro { background: var(--vermelho); }
-.toast.ok { background: var(--verde); }
-.carregar { text-align: center; color: var(--cinza); padding: 20px; }
+body.travado .toast { top: calc(16px + var(--topo-seguro)); bottom: auto; transform: translateY(-20px); }
+body.travado .toast.visivel { transform: none; }
 </style>
 {% endraw %}
 </head>
 <body>
 
-<header id="header">
-	<div class="topo">
-		<h1>💧 Leituras</h1>
-		<div class="user" id="nome-utilizador"></div>
-		<button class="sair" id="btn-sair" type="button">Sair</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+	<symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+	<symbol id="i-rota" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></symbol>
+	<symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+	<symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></symbol>
+	<symbol id="i-seta-esq" viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></symbol>
+	<symbol id="i-seta-dir" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+	<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+	<symbol id="i-estado" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+	<symbol id="i-olho" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.7 9.7 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3 3.5M6.6 6.6A16 16 0 0 0 3 12s4 6 9 6a9 9 0 0 0 4.4-1.1"/></symbol>
+	<symbol id="i-relogio" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+	<symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+	<symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.5"/></symbol>
+	<symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+	<symbol id="i-apagar" viewBox="0 0 24 24"><path d="M21 5H8l-6 7 6 7h13a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m11 9 6 6M17 9l-6 6"/></symbol>
+	<symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></symbol>
+	<symbol id="i-atualizar" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.8-4M4 4v4h4M4 13a8 8 0 0 0 14.8 4M20 20v-4h-4"/></symbol>
+</svg>
+
+<div class="offline oculto" id="offline">Sem ligação à internet: as leituras não podem ser guardadas.</div>
+<header class="barra-topo">
+	<div class="linha">
+		<div class="titulo">
+			<div class="ola" id="ola">Bem-vindo</div>
+			<h1 id="titulo-pagina">Leituras</h1>
+		</div>
+		<button class="avatar-btn" id="btn-perfil" type="button" aria-label="Perfil">·</button>
 	</div>
-	<select class="unidade" id="unidade" aria-label="Unidade de leitura">
-		<option value="">Todas as unidades de leitura</option>
-	</select>
 </header>
 
-<nav class="tabs" id="tabs">
-	<button type="button" data-tab="procurar" class="ativo">Procurar</button>
-	<button type="button" data-tab="pendentes">Pendentes <span class="badge" id="badge-pendentes">–</span></button>
-	<button type="button" data-tab="hoje">Hoje <span class="badge" id="badge-hoje">0</span></button>
-</nav>
-
 <main>
-	<!-- Procurar -->
-	<section id="v-procurar">
-		<div class="pesquisa">
-			<input id="q" type="search" autocomplete="off" placeholder="Nome, nº contador, conta, telefone, rua...">
+	<!-- Início -->
+	<section class="pagina ativa" id="p-inicio">
+		<div class="cartao">
+			<button class="unidade-cartao" type="button" id="btn-unidade">
+				<span class="icone-redondo"><svg class="i"><use href="#i-pin"/></svg></span>
+				<span class="txt"><span class="rotulo">Unidade de leitura</span><b id="unidade-nome">Escolher unidade</b></span>
+				<svg class="i chevron"><use href="#i-seta-dir"/></svg>
+			</button>
 		</div>
-		<ul class="lista" id="resultados"></ul>
-		<div class="dica" id="dica-procurar">Escreva pelo menos 2 letras ou números para procurar o cliente.</div>
+
+		<div class="cartao">
+			<div class="progresso">
+				<div class="anel">
+					<svg viewBox="0 0 104 104"><circle class="fundo-anel" cx="52" cy="52" r="42"/><circle class="valor-anel" id="anel" cx="52" cy="52" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg>
+					<div class="centro"><div><b id="anel-pct" class="num">–</b><small>este mês</small></div></div>
+				</div>
+				<div class="estatisticas">
+					<div class="estat"><b class="num" id="est-lidos">–</b><span id="est-lidos-txt">clientes lidos</span></div>
+					<div class="estat"><b class="num" id="est-hoje">0</b><span>leituras minhas hoje</span></div>
+				</div>
+			</div>
+		</div>
+
+		<button class="continuar oculto" type="button" id="btn-continuar">
+			<span class="txt"><small>Continuar a rota · próximo cliente</small><b id="continuar-nome"></b><small id="continuar-sub"></small></span>
+			<span class="seta"><svg class="i"><use href="#i-seta-dir"/></svg></span>
+		</button>
+
+		<div class="seccao"><h2>Procurar cliente</h2></div>
+		<button class="pesquisa" type="button" id="atalho-procurar">
+			<svg class="i"><use href="#i-lupa"/></svg><span>Nome, nº contador, telefone, rua…</span>
+		</button>
 	</section>
 
-	<!-- Pendentes -->
-	<section id="v-pendentes" class="oculto">
-		<div class="progresso" id="progresso">
-			<div id="progresso-texto">Selecione uma unidade de leitura.</div>
-			<div class="barra"><div id="progresso-barra"></div></div>
+	<!-- Rota -->
+	<section class="pagina" id="p-rota">
+		<div class="pesquisa">
+			<svg class="i"><use href="#i-lupa"/></svg>
+			<input id="filtro-rota" type="search" autocomplete="off" placeholder="Filtrar por nome, contador, rua…">
 		</div>
-		<div class="pesquisa" style="margin-top:10px">
-			<input id="q-pendentes" type="search" autocomplete="off" placeholder="Filtrar pendentes...">
+		<div class="seccao"><h2 id="rota-titulo">Por ler</h2><button type="button" id="rota-unidade"></button></div>
+		<ul class="lista" id="lista-rota"></ul>
+	</section>
+
+	<!-- Procurar -->
+	<section class="pagina" id="p-procurar">
+		<div class="pesquisa">
+			<svg class="i"><use href="#i-lupa"/></svg>
+			<input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nome, nº contador, telefone, rua…">
 		</div>
-		<ul class="lista" id="lista-pendentes"></ul>
+		<ul class="lista" id="resultados"></ul>
+		<div class="vazio-msg" id="dica-procurar"><div class="grande">🔎</div>Escreva pelo menos 2 letras ou números.</div>
 	</section>
 
 	<!-- Hoje -->
-	<section id="v-hoje" class="oculto">
+	<section class="pagina" id="p-hoje">
 		<ul class="lista" id="lista-hoje"></ul>
-	</section>
-
-	<!-- Registar leitura -->
-	<section id="v-leitura" class="oculto">
-		<button class="voltar" type="button" id="btn-voltar">← Voltar</button>
-		<div class="cartao" id="cartao-cliente"></div>
-		<div id="avisos"></div>
-
-		<div class="cartao">
-			<label class="campo" for="nova">Leitura actual do contador</label>
-			<input class="leitura" id="nova" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0">
-			<div class="consumo" id="consumo">Última leitura: –</div>
-
-			<label class="interruptor">
-				<input type="checkbox" id="estimar">
-				<span>Não foi possível ler o contador <small>(estimar)</small></span>
-			</label>
-			<div id="campos-estimativa" class="oculto">
-				<label class="campo" for="motivo">Motivo</label>
-				<select class="campo" id="motivo"></select>
-				<label class="campo" for="valor-estimado">Consumo estimado</label>
-				<input class="campo" id="valor-estimado" type="text" inputmode="numeric" pattern="[0-9]*">
-			</div>
-
-			<label class="campo" for="estado">Estado do contador</label>
-			<select class="campo" id="estado"></select>
-
-			<input type="file" id="foto-input" accept="image/*" capture="environment" class="oculto">
-			<button type="button" class="foto-btn" id="btn-foto">📷 Tirar foto do contador</button>
-			<div class="foto-preview oculto" id="foto-preview">
-				<img id="foto-img" alt="Foto do contador">
-				<button type="button" id="btn-remover-foto">Remover</button>
-			</div>
-		</div>
-
-		<div class="cartao" id="cartao-historico"></div>
-	</section>
-
-	<!-- Sucesso -->
-	<section id="v-sucesso" class="oculto">
-		<div class="cartao sucesso">
-			<div class="icone">✓</div>
-			<h2>Leitura registada</h2>
-			<div id="sucesso-texto"></div>
-		</div>
 	</section>
 </main>
 
-<div class="acao oculto" id="barra-acao">
-	<div class="inner">
-		<button class="btn primario" type="button" id="btn-guardar">Guardar leitura</button>
-	</div>
-</div>
-<div class="acao oculto" id="barra-sucesso">
-	<div class="inner">
-		<button class="btn secundario" type="button" id="btn-nova-pesquisa">Procurar</button>
-		<button class="btn primario" type="button" id="btn-proximo">Próximo pendente →</button>
-	</div>
-</div>
+<nav class="abas" id="abas">
+	<button type="button" data-aba="inicio" class="ativa"><svg class="i"><use href="#i-casa"/></svg>Início</button>
+	<button type="button" data-aba="rota"><svg class="i"><use href="#i-rota"/></svg>Rota<span class="contador oculto" id="cont-rota"></span></button>
+	<button type="button" data-aba="procurar"><svg class="i"><use href="#i-lupa"/></svg>Procurar</button>
+	<button type="button" data-aba="hoje"><svg class="i"><use href="#i-lista"/></svg>Hoje<span class="contador verde oculto" id="cont-hoje"></span></button>
+</nav>
 
-<div class="toast oculto" id="toast"></div>
+<!-- Reading screen -->
+<section class="ecra" id="ecra" aria-hidden="true">
+	<div class="ecra-topo">
+		<div class="linha">
+			<button class="voltar" type="button" id="btn-voltar" aria-label="Voltar"><svg class="i"><use href="#i-seta-esq"/></svg></button>
+			<div class="titulo"><h2 id="l-nome"></h2><div class="sub" id="l-endereco"></div></div>
+			<a class="voltar oculto" id="l-tel" aria-label="Ligar ao cliente"><svg class="i"><use href="#i-tel"/></svg></a>
+		</div>
+		<div class="info-cliente">
+			<div><small>Nº contador</small><b id="l-contador"></b></div>
+			<div><small>Anterior</small><b class="num" id="l-anterior"></b></div>
+			<div><small>Média/mês</small><b class="num" id="l-media"></b></div>
+		</div>
+	</div>
+
+	<div class="ecra-corpo" id="ecra-corpo">
+		<div id="l-avisos"></div>
+		<div class="medidor" id="medidor">
+			<div class="topo-med"><span id="med-rotulo">LEITURA ACTUAL</span><span id="med-dica"></span></div>
+			<div class="digitos" id="digitos"></div>
+		</div>
+		<div class="consumo" id="consumo"></div>
+		<div class="chips">
+			<button class="chip-btn" type="button" id="chip-estado"><svg class="i"><use href="#i-estado"/></svg><span id="chip-estado-txt">Estado</span></button>
+			<button class="chip-btn" type="button" id="chip-estimar"><svg class="i"><use href="#i-olho"/></svg><span id="chip-estimar-txt">Não consegui ler</span></button>
+			<button class="chip-btn" type="button" id="chip-historico"><svg class="i"><use href="#i-relogio"/></svg>Histórico</button>
+		</div>
+	</div>
+
+	<div class="teclado-zona">
+		<div class="teclado" id="teclado">
+			<button class="tecla" type="button" data-k="1">1</button><button class="tecla" type="button" data-k="2">2</button><button class="tecla" type="button" data-k="3">3</button>
+			<button class="tecla" type="button" data-k="4">4</button><button class="tecla" type="button" data-k="5">5</button><button class="tecla" type="button" data-k="6">6</button>
+			<button class="tecla" type="button" data-k="7">7</button><button class="tecla" type="button" data-k="8">8</button><button class="tecla" type="button" data-k="9">9</button>
+			<button class="tecla fn" type="button" data-k="clr">Limpar</button><button class="tecla" type="button" data-k="0">0</button>
+			<button class="tecla fn" type="button" data-k="del" aria-label="Apagar"><svg class="i"><use href="#i-apagar"/></svg></button>
+		</div>
+		<button class="guardar" type="button" id="btn-guardar" disabled>Guardar leitura</button>
+	</div>
+
+	<div class="sucesso" id="sucesso">
+		<svg class="visto" viewBox="0 0 108 108"><circle cx="54" cy="54" r="50"/><path d="M33 56l14 14 28-31"/></svg>
+		<h2>Leitura guardada</h2>
+		<div class="cliente" id="s-cliente"></div>
+		<div class="grande num" id="s-consumo"></div>
+		<div class="rot-consumo">consumo</div>
+		<div class="det num" id="s-det"></div>
+		<div class="botoes">
+			<button class="btn-branco" type="button" id="btn-proximo"><span id="s-proximo"></span><svg class="i"><use href="#i-seta-dir"/></svg></button>
+			<button class="btn-transp" type="button" id="btn-concluir">Concluir</button>
+		</div>
+	</div>
+</section>
+
+<div class="toast" id="toast"></div>
 
 {% raw %}
 <script>
@@ -222,32 +430,47 @@ select.campo, input.campo { width: 100%; padding: 12px; border-radius: 10px; bor
 	"use strict";
 
 	const $ = (id) => document.getElementById(id);
-	const estado = {
+	const S = {
 		ctx: null,
 		unidade: localStorage.getItem("ces_unidade") || "",
-		tab: "procurar",
-		cliente: null,
-		origem: "procurar",
+		aba: "inicio",
 		pendentes: [],
-		foto: null,
+		resumo: null,
+		cliente: null,
+		dig: "",
+		estimar: false,
+		valorEst: 0,
+		motivo: "",
+		estado: "",
 		aGuardar: false,
+		proximo: null,
 	};
 
-	// ------------------------------------------------------------ helpers
-	function esc(v) {
-		return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+	// ================================================================ helpers
+	const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+	const int = (v) => parseInt(v, 10) || 0;
+	const num = (v) => int(v).toLocaleString("pt-PT");
+	const icone = (n) => '<svg class="i"><use href="#i-' + n + '"/></svg>';
+	function dataPt(v) { if (!v) return ""; const p = String(v).slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : v; }
+	function textoSimples(s) { const d = document.createElement("div"); d.innerHTML = s; return d.textContent || ""; }
+	const endereco = (c) => (c.endereco || "").replace(/\s*\n\s*/g, ", ");
+	function iniciais(nome) {
+		const p = String(nome || "?").trim().split(/\s+/);
+		return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
 	}
-	function num(v) { return Number(v || 0).toLocaleString("pt-PT"); }
-	function data(v) { if (!v) return ""; const p = String(v).slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : v; }
-	function stripTags(s) { const d = document.createElement("div"); d.innerHTML = s; return d.textContent || d.innerText || ""; }
+	const CORES = ["#0b62b0", "#12805c", "#7b4fd0", "#c2410c", "#0e7490", "#be185d", "#4d7c0f", "#8a5a12"];
+	function cor(t) { let h = 0; for (const ch of String(t)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return CORES[h % CORES.length]; }
+	const avatar = (nome) => '<span class="av" style="background:' + cor(nome) + '">' + esc(iniciais(nome)) + "</span>";
+	function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignore */ } }
+	function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
 	let toastTimer;
 	function toast(msg, tipo) {
 		const t = $("toast");
 		t.textContent = msg;
-		t.className = "toast " + (tipo || "");
+		t.className = "toast visivel " + (tipo || "");
 		clearTimeout(toastTimer);
-		toastTimer = setTimeout(() => t.classList.add("oculto"), tipo === "erro" ? 6000 : 3000);
+		toastTimer = setTimeout(() => t.classList.remove("visivel"), tipo === "erro" ? 5000 : 2600);
 	}
 
 	function mensagemServidor(d) {
@@ -255,12 +478,12 @@ select.campo, input.campo { width: 100%; padding: 12px; border-radius: 10px; bor
 			try {
 				return JSON.parse(d._server_messages)
 					.map((m) => { try { return JSON.parse(m).message; } catch (e) { return m; } })
-					.map(stripTags).join("\n");
+					.map(textoSimples).join("\n");
 			} catch (e) { /* ignore */ }
 		}
 		if (d && d.exception) {
-			const partes = String(d.exception).split(":");
-			return partes.length > 1 ? partes.slice(1).join(":").trim() : d.exception;
+			const p = String(d.exception).split(":");
+			return p.length > 1 ? p.slice(1).join(":").trim() : d.exception;
 		}
 		return "";
 	}
@@ -271,15 +494,11 @@ select.campo, input.campo { width: 100%; padding: 12px; border-radius: 10px; bor
 			res = await fetch("/api/method/ces_app.leitor." + metodo, {
 				method: "POST",
 				credentials: "same-origin",
-				headers: {
-					"Content-Type": "application/json",
-					"Accept": "application/json",
-					"X-Frappe-CSRF-Token": window.frappe.csrf_token || "",
-				},
+				headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Frappe-CSRF-Token": window.frappe.csrf_token || "" },
 				body: JSON.stringify(args || {}),
 			});
 		} catch (e) {
-			throw new Error("Sem ligação à internet. Verifique a rede e tente novamente.");
+			throw new Error("Sem ligação à internet. Tente novamente.");
 		}
 		let d = {};
 		try { d = await res.json(); } catch (e) { /* not json */ }
@@ -287,392 +506,542 @@ select.campo, input.campo { width: 100%; padding: 12px; border-radius: 10px; bor
 			window.location.href = "/login?redirect-to=/leituras";
 			throw new Error("Sessão expirada.");
 		}
-		if (!res.ok || d.exc || d.exception) {
-			throw new Error(mensagemServidor(d) || "Erro no servidor (" + res.status + ").");
-		}
+		if (!res.ok || d.exc || d.exception) throw new Error(mensagemServidor(d) || "Erro no servidor (" + res.status + ").");
 		return d.message;
 	}
 
-	function debounce(fn, ms) {
-		let t;
-		return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+	// ================================================================ phone back button
+	// Every screen/sheet pushes a history entry, so Android's back button closes
+	// it instead of leaving the page.
+	let ignorarPop = 0;
+	let esperaPop = [];
+	const historicoLivre = () => (ignorarPop ? new Promise((r) => esperaPop.push(r)) : Promise.resolve());
+	window.addEventListener("popstate", () => {
+		if (ignorarPop) {
+			ignorarPop--;
+			if (!ignorarPop) { esperaPop.forEach((r) => r()); esperaPop = []; }
+			return;
+		}
+		if (sheet) { fecharSheet(null, true); return; }
+		if ($("ecra").classList.contains("aberto")) fecharEcra();
+	});
+
+	// ================================================================ bottom sheets
+	let sheet = null;
+	async function abrirSheet(html, aoAbrir) {
+		await historicoLivre();
+		if (sheet) fecharSheet(null, false, true);
+		await historicoLivre();
+		const fundo = document.createElement("div");
+		fundo.className = "sheet-fundo";
+		fundo.innerHTML = '<div class="sheet" role="dialog"><div class="pega"></div>' + html + "</div>";
+		document.body.appendChild(fundo);
+		history.pushState({ sheet: 1 }, "");
+		requestAnimationFrame(() => requestAnimationFrame(() => fundo.classList.add("aberto")));
+		return new Promise((resolve) => {
+			sheet = { fundo, resolve };
+			if (aoAbrir) aoAbrir(fundo);
+			fundo.addEventListener("click", (e) => {
+				if (e.target === fundo) return fecharSheet(null);
+				const b = e.target.closest("[data-v]");
+				if (b) fecharSheet(b.dataset.v);
+			});
+		});
+	}
+	function fecharSheet(valor, viaVoltar, semAnimacao) {
+		if (!sheet) return;
+		const { fundo, resolve } = sheet;
+		sheet = null;
+		if (!viaVoltar) { ignorarPop++; history.back(); }
+		fundo.classList.remove("aberto");
+		setTimeout(() => fundo.remove(), semAnimacao ? 0 : 280);
+		resolve(valor);
+	}
+	async function perguntar(o) {
+		const v = await abrirSheet(
+			"<h3>" + esc(o.titulo) + "</h3><p>" + esc(o.texto) + '</p><div class="botoes">' +
+			'<button class="btn sec" type="button" data-v="nao">' + esc(o.nao || "Cancelar") + "</button>" +
+			'<button class="btn ' + (o.perigo ? "perigo" : "prim") + '" type="button" data-v="sim">' + esc(o.sim || "Confirmar") + "</button></div>"
+		);
+		return v === "sim";
+	}
+	function escolher(titulo, opcoes, atual) {
+		return abrirSheet("<h3>" + esc(titulo) + "</h3>" + opcoes.map((o) =>
+			'<button class="opcao' + (o.valor === atual ? " sel" : "") + '" type="button" data-v="' + esc(o.valor) + '">' +
+			(o.icone ? icone(o.icone) : "") + "<span>" + esc(o.rotulo) + "</span>" +
+			(o.valor === atual ? '<span class="marca">' + icone("ok") + "</span>" : "") + "</button>").join(""));
 	}
 
-	// ------------------------------------------------------------ navigation
-	const vistas = ["procurar", "pendentes", "hoje", "leitura", "sucesso"];
-	function mostrar(vista) {
-		vistas.forEach((v) => $("v-" + v).classList.toggle("oculto", v !== vista));
-		$("tabs").classList.toggle("oculto", vista === "leitura" || vista === "sucesso");
-		$("barra-acao").classList.toggle("oculto", vista !== "leitura");
-		$("barra-sucesso").classList.toggle("oculto", vista !== "sucesso");
-		if (vista !== "leitura") $("toast").classList.add("oculto");
+	// ================================================================ tabs
+	const TITULOS = { inicio: "Leituras", rota: "Rota", procurar: "Procurar", hoje: "Feitas hoje" };
+	function irAba(aba) {
+		S.aba = aba;
+		document.querySelectorAll("#abas button").forEach((b) => b.classList.toggle("ativa", b.dataset.aba === aba));
+		document.querySelectorAll(".pagina").forEach((p) => p.classList.toggle("ativa", p.id === "p-" + aba));
+		$("titulo-pagina").textContent = TITULOS[aba];
 		window.scrollTo(0, 0);
+		if (aba === "inicio") renderInicio();
+		if (aba === "rota") carregarRota();
+		if (aba === "hoje") carregarHoje();
+		if (aba === "procurar") setTimeout(() => $("q").focus(), 60);
 	}
 
-	function abrirTab(tab) {
-		estado.tab = tab;
-		document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("ativo", b.dataset.tab === tab));
-		mostrar(tab);
-		if (tab === "pendentes") carregarPendentes();
-		if (tab === "hoje") carregarHoje();
-		if (tab === "procurar") $("q").focus();
+	function atualizarContadores() {
+		const r = $("cont-rota");
+		r.textContent = S.pendentes.length > 99 ? "99+" : S.pendentes.length;
+		r.classList.toggle("oculto", !S.resumo || !S.pendentes.length);
+		const h = $("cont-hoje");
+		h.textContent = S.ctx ? S.ctx.lidas_hoje : 0;
+		h.classList.toggle("oculto", !S.ctx || !S.ctx.lidas_hoje);
 	}
 
-	function ajustarAltura() {
-		document.documentElement.style.setProperty("--altura-header", $("header").offsetHeight + "px");
+	// ================================================================ unit + progress
+	async function carregarPendentes() {
+		if (!S.unidade) { S.pendentes = []; S.resumo = null; atualizarContadores(); return; }
+		const unidade = S.unidade;
+		const r = await api("clientes_pendentes", { unidade: unidade });
+		if (unidade !== S.unidade) return;
+		S.pendentes = r.clientes;
+		S.resumo = { total: r.total, lidos: r.lidos };
+		atualizarContadores();
 	}
 
-	// ------------------------------------------------------------ lists
-	function itemCliente(c) {
-		const det = [c.numero_contador ? "Contador " + c.numero_contador : "", c.endereco ? c.endereco.replace(/\n/g, ", ") : "", c.name]
-			.filter(Boolean).join(" · ");
-		const chip = c.lido ? '<span class="chip ok">Lido</span>' : "";
-		return '<li data-cliente="' + esc(c.name) + '"><div class="info"><div class="nome">' + esc(c.nome || c.name) +
-			'</div><div class="det">' + esc(det) + "</div></div>" + chip + "</li>";
+	async function escolherUnidade() {
+		const opcoes = [{ valor: "", rotulo: "Todas as unidades", icone: "pin" }]
+			.concat(S.ctx.unidades.map((u) => ({ valor: u, rotulo: u, icone: "pin" })));
+		const v = await escolher("Unidade de leitura", opcoes, S.unidade);
+		if (v === null || v === undefined || v === S.unidade) return;
+		S.unidade = v;
+		localStorage.setItem("ces_unidade", v);
+		S.pendentes = []; S.resumo = null;
+		renderInicio();
+		if (S.aba === "rota") $("lista-rota").innerHTML = esqueletos(6);
+		try { await carregarPendentes(); } catch (e) { toast(e.message, "erro"); }
+		if (S.aba === "inicio") renderInicio();
+		if (S.aba === "rota") carregarRota();
+		if (S.aba === "procurar" && $("q").value.trim().length >= 2) procurar();
+	}
+
+	function renderInicio() {
+		$("unidade-nome").textContent = S.unidade || "Todas as unidades";
+		$("est-hoje").textContent = S.ctx ? S.ctx.lidas_hoje : 0;
+		const r = S.resumo;
+		const pct = r && r.total ? Math.round((r.lidos * 100) / r.total) : 0;
+		$("anel").style.strokeDashoffset = String(263.9 * (1 - pct / 100));
+		$("anel-pct").textContent = r ? pct + "%" : "–";
+		$("est-lidos").textContent = r ? r.lidos + " / " + r.total : "–";
+		$("est-lidos-txt").textContent = S.unidade ? "clientes lidos na unidade" : "escolha uma unidade para ver o progresso";
+
+		const prox = S.pendentes[0];
+		$("btn-continuar").classList.toggle("oculto", !prox);
+		if (prox) {
+			$("continuar-nome").textContent = prox.nome || prox.name;
+			$("continuar-sub").textContent = [prox.numero_contador ? "Contador " + prox.numero_contador : "", endereco(prox)].filter(Boolean).join(" · ");
+		}
+	}
+
+	// ================================================================ lists
+	function itemCliente(c, ordem) {
+		const sub = [c.numero_contador ? "Nº " + c.numero_contador : "", endereco(c)].filter(Boolean).join(" · ");
+		return '<li><button class="item" type="button" data-cliente="' + esc(c.name) + '">' +
+			(ordem ? '<span class="ordem num">' + ordem + "</span>" : "") + avatar(c.nome || c.name) +
+			'<span class="txt"><div class="nome">' + esc(c.nome || c.name) + '</div><div class="sub">' + esc(sub || c.name) + "</div></span>" +
+			(c.lido ? '<span class="chip ok">' + icone("ok") + "Lido</span>" : '<svg class="i chevron"><use href="#i-seta-dir"/></svg>') +
+			"</button></li>";
+	}
+	const esqueletos = (n) => Array.from({ length: n }, () => '<li class="esqueleto"></li>').join("");
+	const vazio = (emoji, txt) => '<div class="vazio-msg"><div class="grande">' + emoji + "</div>" + txt + "</div>";
+
+	async function carregarRota() {
+		if (!S.unidade) {
+			$("rota-titulo").textContent = "Por ler";
+			$("rota-unidade").textContent = "";
+			$("lista-rota").innerHTML = vazio("📍", 'Escolha a sua unidade de leitura para ver os clientes por ler.<br><br><button class="btn prim" style="padding:0 22px" type="button" id="rota-escolher">Escolher unidade</button>');
+			$("rota-escolher").onclick = escolherUnidade;
+			return;
+		}
+		if (S.resumo) renderRota();
+		else $("lista-rota").innerHTML = esqueletos(6);
+		try { await carregarPendentes(); if (S.aba === "rota") renderRota(); } catch (e) { toast(e.message, "erro"); }
+	}
+
+	function renderRota() {
+		if (!S.unidade) return carregarRota();
+		$("rota-unidade").textContent = S.unidade;
+		$("rota-titulo").textContent = "Por ler · " + S.pendentes.length;
+		const f = $("filtro-rota").value.trim().toLowerCase();
+		const lista = S.pendentes
+			.map((c, i) => [c, i + 1])
+			.filter(([c]) => !f || [c.nome, c.name, c.numero_contador, c.endereco, c.conta_contrato, c.telefone].join(" ").toLowerCase().includes(f));
+		$("lista-rota").innerHTML = lista.length ? lista.map(([c, i]) => itemCliente(c, i)).join("")
+			: S.pendentes.length ? vazio("🤷", "Nenhum cliente corresponde ao filtro.") : vazio("🎉", "Todos os clientes desta unidade já foram lidos este mês!");
+	}
+
+	async function mostrarResultados(texto, unidade) {
+		const dica = $("dica-procurar");
+		dica.classList.add("oculto");
+		$("resultados").innerHTML = esqueletos(3);
+		const r = await api("procurar_clientes", { texto: texto, unidade: unidade });
+		if (texto !== $("q").value.trim()) return;
+		$("resultados").innerHTML = r.map((c) => itemCliente(c)).join("");
+		if (r.length) return;
+		dica.innerHTML = '<div class="grande">🤷</div>Nenhum cliente encontrado' + (unidade
+			? " em " + esc(unidade) + '.<br><br><button class="btn sec" style="padding:0 18px" type="button" id="procurar-todas">Procurar em todas as unidades</button>'
+			: ".");
+		dica.classList.remove("oculto");
+		const b = $("procurar-todas");
+		if (b) b.onclick = () => mostrarResultados(texto, "").catch((e) => toast(e.message, "erro"));
 	}
 
 	const procurar = debounce(async function () {
 		const texto = $("q").value.trim();
-		const lista = $("resultados");
 		if (texto.length < 2) {
-			lista.innerHTML = "";
+			$("resultados").innerHTML = "";
+			$("dica-procurar").innerHTML = '<div class="grande">🔎</div>Escreva pelo menos 2 letras ou números.';
 			$("dica-procurar").classList.remove("oculto");
-			$("dica-procurar").textContent = "Escreva pelo menos 2 letras ou números para procurar o cliente.";
 			return;
 		}
-		$("dica-procurar").classList.add("oculto");
-		lista.innerHTML = '<div class="carregar">A procurar...</div>';
-		try {
-			const r = await api("procurar_clientes", { texto: texto, unidade: estado.unidade });
-			if (texto !== $("q").value.trim()) return; // a newer search is running
-			lista.innerHTML = r.length ? r.map(itemCliente).join("") : "";
-			if (!r.length) {
-				$("dica-procurar").classList.remove("oculto");
-				$("dica-procurar").textContent = "Nenhum cliente encontrado" + (estado.unidade ? " nesta unidade de leitura." : ".");
-			}
-		} catch (e) {
-			lista.innerHTML = "";
-			toast(e.message, "erro");
-		}
+		try { await mostrarResultados(texto, S.unidade); } catch (e) { $("resultados").innerHTML = ""; toast(e.message, "erro"); }
 	}, 300);
-
-	async function carregarPendentes() {
-		const lista = $("lista-pendentes");
-		if (!estado.unidade) {
-			$("progresso-texto").textContent = "Selecione uma unidade de leitura no topo para ver os clientes por ler.";
-			$("progresso-barra").style.width = "0";
-			$("badge-pendentes").textContent = "–";
-			lista.innerHTML = "";
-			estado.pendentes = [];
-			return;
-		}
-		lista.innerHTML = '<div class="carregar">A carregar...</div>';
-		try {
-			const r = await api("clientes_pendentes", { unidade: estado.unidade });
-			estado.pendentes = r.clientes;
-			const pct = r.total ? Math.round((r.lidos * 100) / r.total) : 0;
-			$("progresso-texto").innerHTML = "<b>" + r.lidos + " de " + r.total + "</b> clientes lidos este mês · faltam <b>" + r.clientes.length + "</b>";
-			$("progresso-barra").style.width = pct + "%";
-			$("badge-pendentes").textContent = r.clientes.length;
-			filtrarPendentes();
-		} catch (e) {
-			lista.innerHTML = "";
-			toast(e.message, "erro");
-		}
-	}
-
-	function filtrarPendentes() {
-		const f = $("q-pendentes").value.trim().toLowerCase();
-		const lista = estado.pendentes.filter((c) => !f ||
-			[c.nome, c.name, c.numero_contador, c.endereco, c.conta_contrato].join(" ").toLowerCase().includes(f));
-		$("lista-pendentes").innerHTML = lista.length ? lista.map(itemCliente).join("")
-			: '<div class="dica">' + (estado.pendentes.length ? "Nenhum pendente corresponde ao filtro." : "Todos os clientes desta unidade já foram lidos este mês. 🎉") + "</div>";
-	}
 
 	async function carregarHoje() {
 		const lista = $("lista-hoje");
-		lista.innerHTML = '<div class="carregar">A carregar...</div>';
+		lista.innerHTML = esqueletos(4);
 		try {
 			const r = await api("minhas_leituras_hoje");
-			$("badge-hoje").textContent = r.length;
+			S.ctx.lidas_hoje = r.length;
+			atualizarContadores();
 			lista.innerHTML = r.length ? r.map((l) =>
-				'<li data-cliente="' + esc(l.customer) + '"><div class="info"><div class="nome">' + esc(l.nome) + '</div><div class="det">' +
-				"Leitura " + num(l.nova_leitura) + " · consumo " + num(l.diferenca_das_leituras) + " · " + esc(String(l.creation).slice(11, 16)) +
-				"</div></div>" + (l.estimar ? '<span class="chip est">Estimada</span>' : '<span class="chip ok">' + esc(l.name) + "</span>") + "</li>"
-			).join("") : '<div class="dica">Ainda não registou leituras hoje.</div>';
+				'<li><button class="item" type="button" data-cliente="' + esc(l.customer) + '">' + avatar(l.nome) +
+				'<span class="txt"><div class="nome">' + esc(l.nome) + '</div><div class="sub num">' + esc(String(l.creation).slice(11, 16)) +
+				" · leitura " + num(l.nova_leitura) + (l.estimar ? ' · <span style="color:var(--laranja)">estimada</span>' : "") + "</div></span>" +
+				'<span class="dir"><b class="num">' + num(l.diferenca_das_leituras) + "</b><small>m³</small></span></button></li>"
+			).join("") : vazio("☀️", "Ainda não registou leituras hoje.");
 		} catch (e) {
 			lista.innerHTML = "";
 			toast(e.message, "erro");
 		}
 	}
 
-	// ------------------------------------------------------------ reading form
-	async function abrirCliente(nome, origem) {
-		estado.origem = origem || estado.tab;
-		try {
-			const c = await api("get_cliente", { customer: nome });
-			estado.cliente = c;
-			preencherFormulario(c);
-			mostrar("leitura");
-			setTimeout(() => $("nova").focus(), 150);
-		} catch (e) {
-			toast(e.message, "erro");
+	// ================================================================ reading screen
+	let aAbrir = false;
+	async function abrirLeitura(nome, substituir) {
+		if (aAbrir) return;
+		aAbrir = true;
+		let c;
+		try { c = await api("get_cliente", { customer: nome }); } catch (e) { toast(e.message, "erro"); return; } finally { aAbrir = false; }
+		S.cliente = c;
+		S.dig = "";
+		S.estimar = false;
+		S.valorEst = int(S.ctx.estimativa_padrao) || int(c.media_consumo);
+		S.motivo = S.ctx.motivo_padrao || S.ctx.motivos[0] || "";
+		S.estado = c.estado || (S.ctx.estados.includes("Ativo") ? "Ativo" : "");
+		ultimoComprimento = 0;
+		renderCabecalho();
+		renderLeitura();
+		$("sucesso").classList.remove("visivel");
+		$("ecra-corpo").scrollTop = 0;
+		const ecra = $("ecra");
+		if (!ecra.classList.contains("aberto")) {
+			await historicoLivre();
+			history.pushState({ ecra: 1 }, "");
+			ecra.classList.add("aberto");
+			ecra.setAttribute("aria-hidden", "false");
+			document.body.classList.add("travado");
+		} else if (substituir) {
+			history.replaceState({ ecra: 1 }, "");
 		}
 	}
 
-	function preencherFormulario(c) {
-		$("cartao-cliente").innerHTML =
-			"<h2>" + esc(c.nome) + "</h2><div class=\"det\" style=\"color:var(--cinza);font-size:13px\">" + esc(c.name) + "</div>" +
-			'<div class="grelha">' +
-			'<div><span class="rot">Nº contador</span><b>' + esc(c.numero_contador || "–") + "</b></div>" +
-			'<div><span class="rot">Conta contrato</span>' + esc(c.conta_contrato || "–") + "</div>" +
-			'<div><span class="rot">Última leitura</span><b>' + num(c.ultima_leitura) + "</b></div>" +
-			'<div><span class="rot">Consumo médio</span>' + (c.media_consumo ? num(c.media_consumo) : "–") + "</div>" +
-			'<div class="total"><span class="rot">Endereço</span>' + esc((c.endereco || "–").replace(/\n/g, ", ")) + "</div>" +
-			(c.telefone ? '<div class="total"><span class="rot">Telefone</span><a href="tel:' + esc(c.telefone) + '">' + esc(c.telefone) + "</a></div>" : "") +
-			"</div>";
+	function fecharEcra() {
+		const ecra = $("ecra");
+		ecra.classList.remove("aberto");
+		ecra.setAttribute("aria-hidden", "true");
+		document.body.classList.remove("travado");
+		S.cliente = null;
+		if (S.aba === "inicio") renderInicio();
+		if (S.aba === "rota") renderRota();
+		if (S.aba === "hoje") carregarHoje();
+		if (S.aba === "procurar" && $("q").value.trim().length >= 2) procurar();
+	}
+
+	function renderCabecalho() {
+		const c = S.cliente;
+		$("l-nome").textContent = c.nome || c.name;
+		$("l-endereco").textContent = endereco(c) || c.name;
+		$("l-contador").textContent = c.numero_contador || "–";
+		$("l-anterior").textContent = num(c.ultima_leitura);
+		$("l-media").textContent = c.media_consumo ? num(c.media_consumo) + " m³" : "–";
+		const tel = $("l-tel");
+		tel.classList.toggle("oculto", !c.telefone);
+		if (c.telefone) tel.href = "tel:" + String(c.telefone).replace(/\s+/g, "");
 
 		let avisos = "";
-		if (c.leitura_recente) {
-			avisos += '<div class="aviso amarelo">⚠️ Já existe uma leitura deste cliente em ' + esc(data(c.leitura_recente.data_da_leitura)) +
-				" (" + num(c.leitura_recente.nova_leitura) + "). Confirme antes de registar outra.</div>";
+		if (c.lido) {
+			avisos = '<div class="aviso verde">' + icone("ok") + "<div>Este cliente <b>já foi lido este mês</b>.</div></div>";
+		} else if (c.leitura_recente) {
+			avisos = '<div class="aviso amarelo">' + icone("alerta") + "<div>Já tem uma leitura de <b>" + esc(dataPt(c.leitura_recente.data_da_leitura)) +
+				"</b> (" + num(c.leitura_recente.nova_leitura) + ").</div></div>";
 		}
-		if (c.estado && c.estado !== "Ativo") {
-			avisos += '<div class="aviso vermelho">Estado do contador: <b>' + esc(c.estado) + "</b></div>";
-		}
-		$("avisos").innerHTML = avisos;
-
-		$("cartao-historico").innerHTML = c.historico.length
-			? "<b>Últimas leituras</b><table class=\"historico\"><tr><th>Data</th><th>Leitura</th><th>Consumo</th></tr>" +
-			  c.historico.map((h) => "<tr><td>" + esc(data(h.data_da_leitura)) + "</td><td>" + num(h.nova_leitura) + "</td><td>" + num(h.diferenca_das_leituras) +
-				(h.estimar ? ' <span class="chip est">est.</span>' : "") + "</td></tr>").join("") + "</table>"
-			: '<span style="color:var(--cinza)">Sem leituras anteriores.</span>';
-
-		$("nova").value = "";
-		$("estimar").checked = false;
-		$("campos-estimativa").classList.add("oculto");
-		$("nova").disabled = false;
-		$("valor-estimado").value = estado.ctx.estimativa_padrao || "";
-		$("motivo").value = estado.ctx.motivo_padrao || "";
-		$("estado").value = c.estado || (estado.ctx.estados.includes("Ativo") ? "Ativo" : "");
-		removerFoto();
-		atualizarConsumo();
-	}
-
-	function valorInteiro(v) {
-		const s = String(v || "").replace(/\D/g, "");
-		return s === "" ? null : parseInt(s, 10);
+		$("l-avisos").innerHTML = avisos;
 	}
 
 	function calcular() {
-		const c = estado.cliente;
-		const previa = c ? Number(c.ultima_leitura || 0) : 0;
-		if ($("estimar").checked) {
-			const v = valorInteiro($("valor-estimado").value) || 0;
-			return { previa: previa, nova: previa + v, consumo: v, estimada: true };
-		}
-		const nova = valorInteiro($("nova").value);
-		return { previa: previa, nova: nova, consumo: nova == null ? null : nova - previa, estimada: false };
+		const prev = int(S.cliente.ultima_leitura);
+		if (S.estimar) return { prev, nova: prev + S.valorEst, consumo: S.valorEst, est: true };
+		if (S.dig === "") return { prev, nova: null, consumo: null };
+		const nova = parseInt(S.dig, 10);
+		return { prev, nova, consumo: nova - prev };
 	}
 
-	function atualizarConsumo() {
+	function situacao(r) {
+		if (r.est) return "est";
+		if (r.nova == null) return "vazio";
+		if (r.consumo < 0) return "erro";
+		const media = int(S.cliente.media_consumo);
+		return media > 0 && r.consumo > media * 3 ? "alto" : "ok";
+	}
+
+	let ultimoComprimento = 0;
+	function renderLeitura() {
+		const c = S.cliente;
 		const r = calcular();
+		const val = r.nova == null ? "" : String(r.nova);
+		const n = Math.max(5, String(r.prev).length, val.length);
+		let html = "";
+		for (let i = 0; i < n; i++) {
+			const idx = i - (n - val.length);
+			const ch = idx >= 0 ? val[idx] : "";
+			const novo = !r.est && ch && val.length > ultimoComprimento && i === n - 1;
+			html += '<span class="dig' + (ch ? "" : " vazio") + (novo ? " novo" : "") + '">' + (ch || "0") + "</span>";
+		}
+		ultimoComprimento = val.length;
+		$("digitos").innerHTML = html + '<span class="unidade-m3">m³</span>';
+		$("medidor").classList.toggle("estimada", !!r.est);
+		$("med-rotulo").textContent = r.est ? "LEITURA ESTIMADA" : "LEITURA ACTUAL";
+		$("med-dica").textContent = "anterior " + num(r.prev);
+
+		const s = situacao(r);
+		const media = int(c.media_consumo);
+		const grande = '<span class="grande num">' + num(r.consumo) + " <small>m³</small></span>";
 		const el = $("consumo");
-		el.className = "consumo";
-		if (r.estimada) {
-			el.innerHTML = "Estimada: " + num(r.previa) + " + " + num(r.consumo) + " = <b>" + num(r.nova) + "</b>";
-			return;
-		}
-		if (r.nova == null) {
-			el.innerHTML = "Última leitura: <b>" + num(r.previa) + "</b>";
-			return;
-		}
-		if (r.consumo < 0) {
-			el.classList.add("erro");
-			el.innerHTML = "A leitura é <b>menor</b> que a última (" + num(r.previa) + "). Verifique o número.";
-			return;
-		}
-		const media = estado.cliente.media_consumo || 0;
-		if (media > 0 && r.consumo > media * 3) el.classList.add("alerta");
-		el.innerHTML = "Consumo: <b>" + num(r.consumo) + "</b>" + (media ? " <small>(média " + num(media) + ")</small>" : "");
-	}
+		el.className = "consumo" + ({ ok: " ok", alto: " alerta", erro: " erro", est: " alerta" }[s] || "");
+		el.innerHTML = {
+			vazio: "<span>Escreva os números que aparecem no contador</span>",
+			ok: "<span><strong>Consumo</strong>" + (media ? "média " + num(media) + " m³" : "") + "</span>" + grande,
+			alto: "<span><strong>Consumo muito alto</strong>média " + num(media) + " m³ · confirme os números</span>" + grande,
+			erro: "<span><strong>Menor que a leitura anterior</strong>anterior " + num(r.prev) + " · verifique os números</span>",
+			est: "<span><strong>Consumo estimado</strong>" + esc(S.motivo) + "</span>" + grande,
+		}[s];
 
-	// ------------------------------------------------------------ photo
-	function redimensionar(ficheiro) {
-		return new Promise((resolve, reject) => {
-			const img = new Image();
-			const url = URL.createObjectURL(ficheiro);
-			img.onload = () => {
-				const max = 1280;
-				const escala = Math.min(1, max / Math.max(img.width, img.height));
-				const canvas = document.createElement("canvas");
-				canvas.width = Math.round(img.width * escala);
-				canvas.height = Math.round(img.height * escala);
-				canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-				URL.revokeObjectURL(url);
-				resolve(canvas.toDataURL("image/jpeg", 0.7));
-			};
-			img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Não foi possível ler a foto.")); };
-			img.src = url;
-		});
-	}
+		$("chip-estado-txt").textContent = S.estado || "Estado";
+		$("chip-estado").classList.toggle("mau", !!S.estado && S.estado !== "Ativo");
+		$("chip-estimar").classList.toggle("ativo", S.estimar);
+		$("chip-estimar-txt").textContent = S.estimar ? "Estimada · desfazer" : "Não consegui ler";
+		$("teclado").classList.toggle("bloqueado", S.estimar);
 
-	function removerFoto() {
-		estado.foto = null;
-		$("foto-input").value = "";
-		$("foto-preview").classList.add("oculto");
-		$("btn-foto").classList.remove("oculto");
-	}
-
-	// ------------------------------------------------------------ save
-	async function guardar(confirmar) {
-		if (estado.aGuardar || !estado.cliente) return;
-		const r = calcular();
-
-		if (!r.estimada) {
-			if (r.nova == null) { toast("Indique a leitura do contador.", "erro"); $("nova").focus(); return; }
-			if (r.consumo < 0) { toast("A leitura é menor que a última leitura. Verifique o número.", "erro"); $("nova").focus(); return; }
-			const media = estado.cliente.media_consumo || 0;
-			if (!confirmar && media > 0 && r.consumo > media * 3 &&
-				!window.confirm("Consumo de " + num(r.consumo) + " é muito acima da média (" + num(media) + "). Confirma a leitura " + num(r.nova) + "?")) {
-				return;
-			}
-		}
-
-		estado.aGuardar = true;
 		const btn = $("btn-guardar");
-		btn.disabled = true;
-		btn.textContent = "A guardar...";
-		try {
-			const res = await api("registar_leitura", {
-				customer: estado.cliente.name,
-				nova_leitura: r.estimada ? null : r.nova,
-				estado: $("estado").value,
-				estimar: r.estimada ? 1 : 0,
-				motivo: $("motivo").value,
-				valor_a_estimar: r.estimada ? r.consumo : null,
-				foto: estado.foto,
-				confirmar: confirmar ? 1 : 0,
-			});
+		if (!S.aGuardar) {
+			btn.disabled = s === "vazio" || s === "erro";
+			btn.textContent = S.estimar ? "Guardar estimativa" : "Guardar leitura";
+		}
+	}
 
-			if (res.requer_confirmacao) {
-				estado.aGuardar = false;
-				if (window.confirm(res.mensagem)) return await guardar(true);
+	function tecla(k) {
+		if (S.estimar || S.aGuardar || !S.cliente) return;
+		if (k === "del") S.dig = S.dig.slice(0, -1);
+		else if (k === "clr") S.dig = "";
+		else if (S.dig.length < 9) S.dig = S.dig === "0" ? k : S.dig + k;
+		vibrar(8);
+		renderLeitura();
+	}
+
+	async function escolherEstado() {
+		const v = await escolher("Estado do contador", S.ctx.estados.map((e) => ({ valor: e, rotulo: e })), S.estado);
+		if (v && S.cliente) { S.estado = v; renderLeitura(); }
+	}
+
+	async function alternarEstimativa() {
+		if (S.estimar) { S.estimar = false; renderLeitura(); return; }
+		let motivo = S.motivo, valor = S.valorEst;
+		const v = await abrirSheet(
+			"<h3>Não consegui ler o contador</h3><p>O consumo será estimado e somado à leitura anterior (" + num(S.cliente.ultima_leitura) + ").</p>" +
+			'<div class="rotulo" style="margin-bottom:6px">Motivo</div><div id="est-motivos">' +
+			S.ctx.motivos.map((m) => '<button class="opcao' + (m === motivo ? " sel" : "") + '" type="button" data-motivo="' + esc(m) + '">' + esc(m) + "</button>").join("") +
+			'</div><div class="rotulo" style="margin-top:14px">Consumo estimado</div>' +
+			'<div class="passo"><button type="button" id="est-menos">−</button><div class="val num"><span id="est-val">' + valor + '</span> <small>m³</small></div><button type="button" id="est-mais">+</button></div>' +
+			'<div class="botoes"><button class="btn sec" type="button" data-v="nao">Cancelar</button><button class="btn perigo" type="button" data-v="sim">Estimar</button></div>',
+			(caixa) => {
+				caixa.querySelector("#est-motivos").addEventListener("click", (e) => {
+					const b = e.target.closest("[data-motivo]");
+					if (!b) return;
+					motivo = b.dataset.motivo;
+					caixa.querySelectorAll("[data-motivo]").forEach((x) => x.classList.toggle("sel", x === b));
+				});
+				const mostrar = () => { caixa.querySelector("#est-val").textContent = valor; vibrar(6); };
+				caixa.querySelector("#est-menos").addEventListener("click", () => { valor = Math.max(0, valor - 1); mostrar(); });
+				caixa.querySelector("#est-mais").addEventListener("click", () => { valor += 1; mostrar(); });
+			}
+		);
+		if (v !== "sim" || !S.cliente) return;
+		S.estimar = true; S.motivo = motivo; S.valorEst = valor;
+		renderLeitura();
+	}
+
+	function verHistorico() {
+		const h = S.cliente.historico || [];
+		abrirSheet("<h3>Últimas leituras</h3>" + (h.length
+			? '<table class="historico num"><tr><th>Data</th><th>Leitura</th><th>Consumo</th></tr>' +
+			  h.map((x) => "<tr><td>" + esc(dataPt(x.data_da_leitura)) + "</td><td>" + num(x.nova_leitura) + "</td><td><b>" + num(x.diferenca_das_leituras) + "</b> m³" +
+				(x.estimar ? ' <span class="chip est">est.</span>' : "") + "</td></tr>").join("") + "</table>"
+			: "<p>Sem leituras anteriores.</p>") +
+			'<div class="botoes um" style="margin-top:16px"><button class="btn sec" type="button" data-v="ok">Fechar</button></div>');
+	}
+
+	function aGuardar(sim) {
+		S.aGuardar = sim;
+		const btn = $("btn-guardar");
+		btn.classList.toggle("a-guardar", sim);
+		if (sim) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> A guardar…'; }
+		else renderLeitura();
+	}
+
+	async function guardar() {
+		if (S.aGuardar || !S.cliente) return;
+		const r = calcular();
+		const s = situacao(r);
+		if (s === "vazio" || s === "erro") return;
+
+		if (s === "alto" && !(await perguntar({
+			titulo: "Consumo muito alto",
+			texto: "A leitura " + num(r.nova) + " dá um consumo de " + num(r.consumo) + " m³, muito acima da média (" + num(S.cliente.media_consumo) + " m³). Os números estão certos?",
+			sim: "Sim, está certo", nao: "Corrigir", perigo: true,
+		}))) return;
+
+		let confirmar = 0;
+		for (;;) {
+			aGuardar(true);
+			let res;
+			try {
+				res = await api("registar_leitura", {
+					customer: S.cliente.name,
+					nova_leitura: r.est ? null : r.nova,
+					estado: S.estado,
+					estimar: r.est ? 1 : 0,
+					motivo: S.motivo,
+					valor_a_estimar: r.est ? r.consumo : null,
+					confirmar: confirmar,
+				});
+			} catch (e) {
+				aGuardar(false);
+				vibrar([40, 60, 40]);
+				toast(e.message, "erro");
 				return;
 			}
-
-			concluido(res);
-		} catch (e) {
-			toast(e.message, "erro");
-		} finally {
-			estado.aGuardar = false;
-			btn.disabled = false;
-			btn.textContent = "Guardar leitura";
+			aGuardar(false);
+			if (!res.requer_confirmacao) { concluido(res); return; }
+			if (!(await perguntar({ titulo: "Leitura repetida?", texto: res.mensagem, sim: "Registar mesmo assim", perigo: true }))) return;
+			confirmar = 1;
 		}
 	}
 
 	function concluido(res) {
-		$("badge-hoje").textContent = res.lidas_hoje;
-		$("sucesso-texto").innerHTML =
-			"<p><b>" + esc(estado.cliente.nome) + "</b></p>" +
-			"<p>Leitura <b>" + num(res.nova_leitura) + "</b> · consumo <b>" + num(res.consumo) + "</b>" + (res.estimada ? " (estimada)" : "") + "</p>" +
-			'<p style="color:var(--cinza);font-size:13px">' + esc(res.name) + "</p>";
+		vibrar([20, 50, 30]);
+		S.ctx.lidas_hoje = res.lidas_hoje;
+		const idx = S.pendentes.findIndex((c) => c.name === res.cliente);
+		if (idx >= 0) {
+			S.pendentes.splice(idx, 1);
+			if (S.resumo) S.resumo.lidos += 1;
+		}
+		S.proximo = S.pendentes.length ? S.pendentes[Math.min(Math.max(idx, 0), S.pendentes.length - 1)] : null;
+		atualizarContadores();
 
-		// remove from the pending list and offer the next one on the route
-		const idx = estado.pendentes.findIndex((c) => c.name === res.cliente);
-		if (idx >= 0) estado.pendentes.splice(idx, 1);
-		const proximo = estado.origem === "pendentes" ? estado.pendentes[Math.max(0, idx)] : null;
-		estado.proximo = proximo ? proximo.name : null;
-		if (estado.unidade) $("badge-pendentes").textContent = estado.pendentes.length;
-
-		$("btn-proximo").classList.toggle("oculto", !estado.proximo);
-		$("btn-nova-pesquisa").textContent = estado.origem === "pendentes" ? "Lista" : "Procurar";
-		mostrar("sucesso");
+		$("s-cliente").textContent = S.cliente.nome || S.cliente.name;
+		$("s-consumo").innerHTML = num(res.consumo) + " <small>m³</small>";
+		$("s-det").textContent = (res.estimada ? "Estimada · " : "") + "Leitura " + num(res.nova_leitura) + " · anterior " + num(res.leitura_previa);
+		$("btn-proximo").classList.toggle("oculto", !S.proximo);
+		if (S.proximo) $("s-proximo").textContent = "Próximo: " + (S.proximo.nome || S.proximo.name);
+		$("btn-concluir").textContent = !S.proximo && S.resumo && S.resumo.lidos >= S.resumo.total ? "Unidade concluída 🎉" : "Concluir";
+		const el = $("sucesso");
+		el.classList.remove("visivel");
+		void el.offsetWidth;
+		el.classList.add("visivel");
 	}
 
-	// ------------------------------------------------------------ events
+	// ================================================================ events
 	function ligarEventos() {
-		$("tabs").addEventListener("click", (e) => {
-			const b = e.target.closest("button[data-tab]");
-			if (b) abrirTab(b.dataset.tab);
-		});
-		["resultados", "lista-pendentes", "lista-hoje"].forEach((id) =>
-			$(id).addEventListener("click", (e) => {
-				const li = e.target.closest("li[data-cliente]");
-				if (li) abrirCliente(li.dataset.cliente, estado.tab);
-			})
-		);
+		$("abas").addEventListener("click", (e) => { const b = e.target.closest("[data-aba]"); if (b) irAba(b.dataset.aba); });
+		["lista-rota", "resultados", "lista-hoje"].forEach((id) => $(id).addEventListener("click", (e) => {
+			const b = e.target.closest("[data-cliente]");
+			if (b) abrirLeitura(b.dataset.cliente);
+		}));
+		$("btn-unidade").addEventListener("click", escolherUnidade);
+		$("rota-unidade").addEventListener("click", escolherUnidade);
+		$("atalho-procurar").addEventListener("click", () => irAba("procurar"));
+		$("btn-continuar").addEventListener("click", () => { if (S.pendentes[0]) abrirLeitura(S.pendentes[0].name); });
 		$("q").addEventListener("input", procurar);
-		$("q-pendentes").addEventListener("input", filtrarPendentes);
-		$("unidade").addEventListener("change", () => {
-			estado.unidade = $("unidade").value;
-			localStorage.setItem("ces_unidade", estado.unidade);
-			if (estado.tab === "pendentes") carregarPendentes();
-			else { estado.pendentes = []; $("badge-pendentes").textContent = "–"; }
-			if ($("q").value.trim().length >= 2) procurar();
+		$("filtro-rota").addEventListener("input", renderRota);
+
+		$("teclado").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) tecla(b.dataset.k); });
+		$("btn-guardar").addEventListener("click", guardar);
+		$("btn-voltar").addEventListener("click", () => history.back());
+		$("chip-estado").addEventListener("click", escolherEstado);
+		$("chip-estimar").addEventListener("click", alternarEstimativa);
+		$("chip-historico").addEventListener("click", verHistorico);
+		$("btn-proximo").addEventListener("click", () => { if (S.proximo) abrirLeitura(S.proximo.name, true); });
+		$("btn-concluir").addEventListener("click", () => history.back());
+
+		document.addEventListener("keydown", (e) => {
+			if (!$("ecra").classList.contains("aberto") || sheet || $("sucesso").classList.contains("visivel")) return;
+			if (/^[0-9]$/.test(e.key)) tecla(e.key);
+			else if (e.key === "Backspace") tecla("del");
+			else if (e.key === "Enter") guardar();
 		});
 
-		$("nova").addEventListener("input", () => {
-			const limpo = $("nova").value.replace(/\D/g, "");
-			if (limpo !== $("nova").value) $("nova").value = limpo;
-			atualizarConsumo();
-		});
-		$("nova").addEventListener("keydown", (e) => { if (e.key === "Enter") guardar(false); });
-		$("valor-estimado").addEventListener("input", atualizarConsumo);
-		$("estimar").addEventListener("change", () => {
-			const on = $("estimar").checked;
-			$("campos-estimativa").classList.toggle("oculto", !on);
-			$("nova").disabled = on;
-			atualizarConsumo();
-		});
-
-		$("btn-foto").addEventListener("click", () => $("foto-input").click());
-		$("foto-input").addEventListener("change", async () => {
-			const f = $("foto-input").files[0];
-			if (!f) return;
-			try {
-				estado.foto = await redimensionar(f);
-				$("foto-img").src = estado.foto;
-				$("foto-preview").classList.remove("oculto");
-				$("btn-foto").classList.add("oculto");
-			} catch (e) {
-				toast(e.message, "erro");
+		$("btn-perfil").addEventListener("click", async () => {
+			if (!S.ctx) return;
+			const v = await abrirSheet(
+				'<div class="perfil">' + avatar(S.ctx.utilizador) + '<div><h3 style="margin:0">' + esc(S.ctx.utilizador) +
+				'</h3><span style="color:var(--suave);font-size:14px">' + esc(S.ctx.lidas_hoje) + " leituras hoje</span></div></div>" +
+				'<button class="opcao" type="button" data-v="atualizar">' + icone("atualizar") + "<span>Actualizar dados</span></button>" +
+				'<button class="opcao" type="button" data-v="sair" style="color:var(--vermelho)">' + icone("sair") + "<span>Terminar sessão</span></button>"
+			);
+			if (v === "atualizar") {
+				try { await iniciarDados(); irAba(S.aba); toast("Dados actualizados"); } catch (e) { toast(e.message, "erro"); }
+			}
+			if (v === "sair") {
+				try { await fetch("/api/method/logout", { method: "POST", credentials: "same-origin", headers: { "X-Frappe-CSRF-Token": window.frappe.csrf_token || "" } }); } catch (e) { /* ignore */ }
+				window.location.href = "/login?redirect-to=/leituras";
 			}
 		});
-		$("btn-remover-foto").addEventListener("click", removerFoto);
 
-		$("btn-guardar").addEventListener("click", () => guardar(false));
-		$("btn-voltar").addEventListener("click", () => abrirTab(estado.origem === "hoje" ? "hoje" : estado.origem));
-		$("btn-nova-pesquisa").addEventListener("click", () => {
-			if (estado.origem === "pendentes") { abrirTab("pendentes"); return; }
-			$("q").value = "";
-			$("resultados").innerHTML = "";
-			abrirTab("procurar");
-		});
-		$("btn-proximo").addEventListener("click", () => { if (estado.proximo) abrirCliente(estado.proximo, "pendentes"); });
-
-		$("btn-sair").addEventListener("click", async () => {
-			try { await fetch("/api/method/logout", { method: "POST", credentials: "same-origin", headers: { "X-Frappe-CSRF-Token": window.frappe.csrf_token || "" } }); } catch (e) { /* ignore */ }
-			window.location.href = "/login";
-		});
-		window.addEventListener("resize", ajustarAltura);
+		const rede = () => $("offline").classList.toggle("oculto", navigator.onLine);
+		window.addEventListener("online", rede);
+		window.addEventListener("offline", rede);
+		rede();
 	}
 
-	// ------------------------------------------------------------ start
+	// ================================================================ start
+	async function iniciarDados() {
+		const ctx = await api("get_contexto");
+		S.ctx = ctx;
+		const primeiro = String(ctx.utilizador || "").split(" ")[0];
+		const h = new Date().getHours();
+		$("ola").textContent = (h < 12 ? "Bom dia" : h < 19 ? "Boa tarde" : "Boa noite") + (primeiro ? ", " + primeiro : "");
+		$("btn-perfil").textContent = iniciais(ctx.utilizador);
+		$("btn-perfil").style.background = cor(ctx.utilizador);
+		if (S.unidade && !ctx.unidades.includes(S.unidade)) { S.unidade = ""; localStorage.removeItem("ces_unidade"); }
+		atualizarContadores();
+		renderInicio();
+		await carregarPendentes();
+		renderInicio();
+	}
+
 	async function iniciar() {
 		ligarEventos();
-		ajustarAltura();
 		try {
-			const ctx = await api("get_contexto");
-			estado.ctx = ctx;
-			$("nome-utilizador").textContent = ctx.utilizador;
-			$("badge-hoje").textContent = ctx.lidas_hoje;
-			$("unidade").insertAdjacentHTML("beforeend", ctx.unidades.map((u) => '<option value="' + esc(u) + '">' + esc(u) + "</option>").join(""));
-			if (ctx.unidades.includes(estado.unidade)) $("unidade").value = estado.unidade;
-			else estado.unidade = "";
-			$("motivo").innerHTML = ctx.motivos.map((m) => '<option value="' + esc(m) + '">' + esc(m) + "</option>").join("");
-			$("estado").innerHTML = '<option value=""></option>' + ctx.estados.map((s) => '<option value="' + esc(s) + '">' + esc(s) + "</option>").join("");
-			$("q").focus();
+			await iniciarDados();
+			if (!S.unidade && S.ctx.unidades.length) escolherUnidade();
 		} catch (e) {
 			toast(e.message, "erro");
 		}

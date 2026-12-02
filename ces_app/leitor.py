@@ -8,8 +8,6 @@ checks the role first and only exposes what the page needs; records are then
 written with ignore_permissions, so readers need no other permissions.
 """
 
-import base64
-
 import frappe
 from frappe import _
 from frappe.utils import add_days, cint, get_first_day, get_fullname, nowdate
@@ -18,7 +16,6 @@ from ces_app.ces.doctype.ces_configuracoes.ces_configuracoes import get_config
 
 LEITURA = "Leitura De Contador"
 ROLES_PERMITIDOS = {"CeS Leitor", "CeS Gestor", "System Manager"}
-MAX_FOTO_BYTES = 8 * 1024 * 1024
 
 CAMPOS_CLIENTE = [
 	"name",
@@ -212,7 +209,6 @@ def registar_leitura(
 	estimar=0,
 	motivo=None,
 	valor_a_estimar=None,
-	foto=None,
 	confirmar=0,
 ):
 	"""Create (or complete the draft of) today's reading and submit it.
@@ -301,10 +297,6 @@ def registar_leitura(
 	)
 	doc.flags.ignore_permissions = True
 	doc.save()
-
-	if foto:
-		doc.foto_do_contador = _guardar_foto(doc.name, foto)
-
 	doc.submit()
 
 	return {
@@ -316,30 +308,3 @@ def registar_leitura(
 		"estimada": estimar,
 		"lidas_hoje": _contar_minhas_hoje(),
 	}
-
-
-def _guardar_foto(leitura, data_url):
-	"""Save a base64 data URL (already resized on the phone) as a private file."""
-	try:
-		cabecalho, dados = data_url.split(",", 1)
-		conteudo = base64.b64decode(dados)
-	except Exception:
-		frappe.throw(_("Foto inválida."))
-
-	if len(conteudo) > MAX_FOTO_BYTES:
-		frappe.throw(_("A foto é demasiado grande."))
-
-	extensao = "png" if "image/png" in cabecalho else "jpg"
-	ficheiro = frappe.get_doc(
-		{
-			"doctype": "File",
-			"file_name": f"{leitura}.{extensao}",
-			"attached_to_doctype": LEITURA,
-			"attached_to_name": leitura,
-			"attached_to_field": "foto_do_contador",
-			"is_private": 1,
-			"content": conteudo,
-		}
-	)
-	ficheiro.save(ignore_permissions=True)
-	return ficheiro.file_url
