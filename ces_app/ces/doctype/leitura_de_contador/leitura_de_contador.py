@@ -27,6 +27,25 @@ class LeituraDeContador(Document):
 		customer.custom_ultima_leitura_do_contador = self.nova_leitura
 		customer.save()
 
+	def on_cancel(self):
+		"""Undo on_submit: give the customer back the reading it had before this one,
+		unless a newer submitted reading exists (that one stays the current value)."""
+		if not self.customer or self._existe_leitura_posterior():
+			return
+
+		customer = frappe.get_doc("Customer", self.customer)
+		customer.custom_ultima_leitura_do_contador = cint(self.leitura_previa)
+		customer.save()
+
+	def _existe_leitura_posterior(self):
+		base = {"customer": self.customer, "docstatus": 1, "name": ["!=", self.name]}
+		return frappe.db.exists(
+			"Leitura De Contador", {**base, "data_da_leitura": [">", self.data_da_leitura]}
+		) or frappe.db.exists(
+			"Leitura De Contador",
+			{**base, "data_da_leitura": self.data_da_leitura, "creation": [">", self.creation]},
+		)
+
 	def calcular_leituras(self):
 		"""Server-side version of the form logic, so readings created by
 		code (e.g. Leitura Em Massa) or imports are calculated too."""

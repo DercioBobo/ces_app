@@ -51,37 +51,24 @@ frappe.ui.form.on("Sales Invoice", {
 	},
 });
 
-// Divide o consumo pelos escalões (mesma regra de "Criar Facturas", ver CeS Configuracoes)
+// Divide o consumo pelos escalões — regra única no servidor (ces_app/facturacao.py)
 async function ces_add_phased_items(frm, consumo) {
 	if (!consumo || consumo <= 0) {
 		frappe.msgprint(__('The value of "custom_ultima_leitura" must be greater than 0.'));
 		return;
 	}
 
-	const cfg = await ces.get_config();
-	const phases = [
-		{ max_qty: cfg.consumo_minimo, item_code: cfg.item_escalao_1 },
-		{ max_qty: cfg.escalao_2_quantidade, item_code: cfg.item_escalao_2 },
-		{ max_qty: Infinity, item_code: cfg.item_escalao_3 },
-	];
+	const itens = await frappe.xcall("ces_app.facturacao.get_itens_escaloes", { consumo: consumo });
 
-	let remaining = consumo;
 	let item_index = 0;
-
-	for (const phase of phases) {
-		if (remaining <= 0) break;
-		const qty = phase.max_qty === Infinity ? remaining : Math.min(remaining, phase.max_qty);
-		if (qty <= 0) continue;
-
+	for (const item of itens) {
 		// reutiliza a primeira linha vazia, senão adiciona uma nova
 		let row = frm.doc.items[item_index];
 		if (!row || row.item_code) {
 			row = frm.add_child("items");
 		}
-		await frappe.model.set_value(row.doctype, row.name, "item_code", phase.item_code);
-		await frappe.model.set_value(row.doctype, row.name, "qty", qty);
-
-		remaining -= qty;
+		await frappe.model.set_value(row.doctype, row.name, "item_code", item.item_code);
+		await frappe.model.set_value(row.doctype, row.name, "qty", item.qty);
 		item_index++;
 	}
 

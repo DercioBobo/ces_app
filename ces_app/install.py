@@ -52,14 +52,22 @@ def before_install():
 		frappe.db.delete("Module Def", {"name": "CeS"})
 
 
-def fill_empty_numeric_columns():
-	"""Set NULL / empty values to 0 in numeric columns of tables that already exist.
+TEXT_COLUMN_TYPES = ("char", "varchar", "tinytext", "text", "mediumtext", "longtext")
+NUMBER_PATTERN = "^-?[0-9]+([.][0-9]+)?$"
 
-	The UI-made DocTypes left some numeric columns nullable with NULLs in them.
-	App DocTypes use `NOT NULL DEFAULT 0`, and MariaDB refuses that ALTER
-	("Data truncated") while NULLs remain. Only NULL/blank values are touched.
+
+def fill_empty_numeric_columns():
+	"""Make existing data fit the app's numeric columns before the schema sync.
+
+	- NULL / blank values become 0 (UI-made DocTypes left nullable numeric
+	  columns; `NOT NULL DEFAULT 0` fails with "Data truncated" while NULLs remain).
+	- Fields that change from text to a number: values that are not a number are
+	  saved in a comment on the document (and the Error Log) and become 0;
+	  decimals are rounded for Int fields.
+	Real numbers are never changed.
 	"""
 	doctype_dir = frappe.get_app_path("ces_app", "ces", "doctype")
+	changed = []
 
 	for folder in sorted(os.listdir(doctype_dir)):
 		path = os.path.join(doctype_dir, folder, f"{folder}.json")
@@ -69,17 +77,59 @@ def fill_empty_numeric_columns():
 		with open(path, encoding="utf-8") as f:
 			meta = json.load(f)
 
-		if meta.get("issingle") or not frappe.db.table_exists(meta["name"]):
+		doctype = meta["name"]
+		if meta.get("issingle") or not frappe.db.table_exists(doctype, cached=False):
 			continue
 
-		columns = set(frappe.db.get_table_columns(meta["name"]))
+		table = f"tab{doctype}"
+		columns = set(frappe.db.get_table_columns(doctype))
+
 		for df in meta.get("fields", []):
-			fieldname = df.get("fieldname")
-			if df.get("fieldtype") in NUMERIC_FIELDTYPES and fieldname in columns:
-				frappe.db.sql(
-					f"""UPDATE `tab{meta['name']}` SET `{fieldname}` = 0
-					WHERE `{fieldname}` IS NULL OR TRIM(CAST(`{fieldname}` AS CHAR)) = ''"""
+			fieldname, fieldtype = df.get("fieldname"), df.get("fieldtype")
+			if fieldtype not in NUMERIC_FIELDTYPES or fieldname not in columns:
+				continue
+
+			col = f"`{fieldname}`"
+			data_type = frappe.db.sql(
+				"""SELECT DATA_TYPE FROM information_schema.COLUMNS
+				WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND COLUMN_NAME = %s""",
+				(table, fieldname),
+			)[0][0].lower()
+
+			if data_type in TEXT_COLUMN_TYPES:
+				frappe.db.sql(f"UPDATE `{table}` SET {col} = TRIM({col}) WHERE {col} IS NOT NULL")
+				invalid = frappe.db.sql(
+					f"""SELECT name, {col} FROM `{table}`
+					WHERE {col} IS NOT NULL AND {col} != '' AND {col} NOT REGEXP %s""",
+					NUMBER_PATTERN,
 				)
+				for name, value in invalid:
+					changed.append(f"{doctype} {name}: {fieldname} = {value!r} -> 0")
+					if not meta.get("istable"):
+						frappe.get_doc(
+							{
+								"doctype": "Comment",
+								"comment_type": "Info",
+								"reference_doctype": doctype,
+								"reference_name": name,
+								"content": f"Valor antigo de {df.get('label') or fieldname}: {value} "
+								"(não numérico, substituído por 0 na conversão do campo)",
+							}
+						).insert(ignore_permissions=True)
+					frappe.db.sql(f"UPDATE `{table}` SET {col} = '0' WHERE name = %s", name)
+
+				if fieldtype in ("Int", "Check"):
+					frappe.db.sql(f"UPDATE `{table}` SET {col} = ROUND({col}) WHERE {col} LIKE '%%.%%'")
+
+			frappe.db.sql(
+				f"UPDATE `{table}` SET {col} = 0 WHERE {col} IS NULL OR TRIM(CAST({col} AS CHAR)) = ''"
+			)
+
+	if changed:
+		frappe.log_error(
+			title="ces_app: valores não numéricos substituídos por 0",
+			message="\n".join(changed),
+		)
 
 	frappe.db.commit()
 

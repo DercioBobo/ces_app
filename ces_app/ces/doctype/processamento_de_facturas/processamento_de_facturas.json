@@ -80,9 +80,10 @@
   },
   {
    "fieldname": "minima_leitura",
-   "fieldtype": "Data",
+   "fieldtype": "Int",
    "label": "Minima Leitura",
-   "description": "Valor inicial vem de CeS Configuracoes (Consumo Mínimo)."
+   "description": "Valor inicial vem de CeS Configuracoes (Consumo Mínimo).",
+   "non_negative": 1
   },
   {
    "fieldname": "column_break_ccjy",

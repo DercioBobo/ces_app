@@ -7,7 +7,12 @@ from frappe.model.document import Document
 
 from ces_app.ces.doctype.ces_configuracoes.ces_configuracoes import get_config
 
-ESTADOS_VALIDOS = ("", "Ativo", "Avariado", "Roubado")
+
+
+def estados_validos():
+	"""Options of Leitura De Contador's meter state (kept equal to the Customer field)."""
+	options = frappe.get_meta("Leitura De Contador").get_field("estado_contador").options or ""
+	return {""} | set(options.split("\n"))
 
 
 class LeituraEmMassa(Document):
@@ -24,6 +29,7 @@ class LeituraEmMassa(Document):
 			frappe.throw(_("Não existem clientes na tabela de leituras."))
 
 		config = get_config()
+		estados = estados_validos()
 		data_leitura = self.data_da_leitura or frappe.utils.nowdate()
 		contador = 0
 
@@ -34,7 +40,7 @@ class LeituraEmMassa(Document):
 			try:
 				customer = frappe.get_doc("Customer", row.customer)
 				estado = customer.custom_estado_do_contador
-				if estado not in ESTADOS_VALIDOS:
+				if estado not in estados:
 					estado = ""
 
 				# evita duplicados para a mesma data

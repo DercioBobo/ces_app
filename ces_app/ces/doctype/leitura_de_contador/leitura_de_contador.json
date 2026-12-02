@@ -39,7 +39,7 @@
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Estado Do Contador",
-   "options": "\nAtivo\nAvariado\nRoubado"
+   "options": "\nAtivo\nAvariado\nRoubado\nEmbaciado\nLigação Directa\nContrato Suspenso"
   },
   {
    "fetch_from": "customer.custom_estado_do_contador",
@@ -47,7 +47,7 @@
    "fieldname": "estado_contador",
    "fieldtype": "Select",
    "label": "Estado Do Contador",
-   "options": "\nAtivo\nAvariado\nRoubado"
+   "options": "\nAtivo\nAvariado\nRoubado\nEmbaciado\nLigação Directa\nContrato Suspenso"
   },
   {
    "fetch_from": "customer.custom_unidade_de_leitura",

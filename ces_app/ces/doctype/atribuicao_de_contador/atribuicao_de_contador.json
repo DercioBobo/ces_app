@@ -21,13 +21,16 @@
   "ultima_leitura",
   "dados_do_novo_contador",
   "numero",
-  "leitura_inicial"
+  "leitura_inicial",
+  "amended_from"
  ],
  "fields": [
   {
    "fieldname": "data",
    "fieldtype": "Date",
-   "label": "Data"
+   "label": "Data",
+   "reqd": 1,
+   "default": "Today"
   },
   {
    "fieldname": "dados_do_cliente_column",
@@ -38,13 +41,17 @@
    "fieldname": "cliente",
    "fieldtype": "Link",
    "label": "Cliente",
-   "options": "Customer"
+   "options": "Customer",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
   },
   {
    "fetch_from": "cliente.custom_conta_contrato",
    "fieldname": "conta_contrato",
    "fieldtype": "Data",
-   "label": "Conta Contrato"
+   "label": "Conta Contrato",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_gzxg",
@@ -54,13 +61,15 @@
    "fetch_from": "cliente.custom_area_operacional",
    "fieldname": "area_operacional",
    "fieldtype": "Data",
-   "label": "Area Operacional"
+   "label": "Area Operacional",
+   "read_only": 1
   },
   {
    "fetch_from": "cliente.custom_bairro",
    "fieldname": "bairro",
    "fieldtype": "Data",
-   "label": "Bairro"
+   "label": "Bairro",
+   "read_only": 1
   },
   {
    "fieldname": "dados_do_antigo_contador_section",
@@ -71,13 +80,15 @@
    "fetch_from": "cliente.custom_numero_do_contador",
    "fieldname": "numero_do_contador",
    "fieldtype": "Data",
-   "label": "Numero do contador"
+   "label": "Numero do contador",
+   "read_only": 1
   },
   {
    "fetch_from": "cliente.custom_estado_do_contador",
    "fieldname": "estado_do_contador",
    "fieldtype": "Data",
-   "label": "Estado Do contador"
+   "label": "Estado Do contador",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_nxuf",
@@ -87,13 +98,15 @@
    "fetch_from": "cliente.custom_unidade_de_leitura",
    "fieldname": "unidade_de_leitura",
    "fieldtype": "Data",
-   "label": "Unidade De Leitura"
+   "label": "Unidade De Leitura",
+   "read_only": 1
   },
   {
    "fetch_from": "cliente.custom_ultima_leitura_do_contador",
    "fieldname": "ultima_leitura",
-   "fieldtype": "Data",
-   "label": "Ultima Leitura"
+   "fieldtype": "Int",
+   "label": "Ultima Leitura",
+   "read_only": 1
   },
   {
    "fieldname": "dados_do_novo_contador",
@@ -103,13 +116,26 @@
   {
    "fieldname": "numero",
    "fieldtype": "Data",
-   "label": "Número"
+   "label": "Número",
+   "reqd": 1,
+   "description": "Número do novo contador. Ao submeter, passa a ser o contador do cliente."
   },
   {
    "default": "0",
    "fieldname": "leitura_inicial",
-   "fieldtype": "Data",
-   "label": "Leitura Inicial"
+   "fieldtype": "Int",
+   "label": "Leitura Inicial",
+   "description": "Ao submeter, passa a ser a última leitura do cliente."
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Atribuicao de Contador",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
   }
  ],
  "index_web_pages_for_search": 1,
@@ -128,10 +154,15 @@
    "report": 1,
    "role": "System Manager",
    "share": 1,
-   "write": 1
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
   }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "is_submittable": 1,
+ "track_changes": 1
 }
