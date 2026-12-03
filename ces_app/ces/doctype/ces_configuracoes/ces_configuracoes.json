@@ -95,7 +95,7 @@
    "fieldtype": "Int",
    "label": "Consumo Mínimo / Quantidade do Escalão 1",
    "default": "5",
-   "description": "Consumo mínimo facturado e quantidade máxima do Escalão 1. Valor inicial de \"Minima Leitura\" nos novos Processamentos.",
+   "description": "Consumo mínimo facturado e quantidade máxima do Escalão 1. Também é o consumo das leituras estimadas (leitura em massa, leitores, formulário) e o valor inicial de \"Minima Leitura\" nos novos Processamentos.",
    "reqd": 1
   },
   {
@@ -232,7 +232,9 @@
    "fieldtype": "Int",
    "label": "Valor Estimado na Leitura em Massa",
    "default": "6",
-   "reqd": 1
+   "reqd": 0,
+   "hidden": 1,
+   "description": "Já não é usado: as estimativas usam o Consumo Mínimo."
   },
   {
    "fieldname": "motivo_estimativa_em_massa",
@@ -281,7 +283,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-07 10:00:00.000000",
+ "modified": "2026-12-09 11:00:00.000000",
  "module": "CeS",
  "name": "CeS Configuracoes",
  "owner": "Administrator",

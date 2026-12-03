@@ -800,7 +800,7 @@ body.travado .toast.visivel { transform: none; }
 		S.cliente = c;
 		S.dig = "";
 		S.estimar = false;
-		S.valorEst = int(S.ctx.estimativa_padrao) || int(c.media_consumo);
+		S.valorEst = int(S.ctx.estimativa_padrao) || 5;
 		S.motivo = S.ctx.motivo_padrao || S.ctx.motivos[0] || "";
 		S.estado = c.estado || (S.ctx.estados.includes("Ativo") ? "Ativo" : "");
 		ultimoComprimento = 0;

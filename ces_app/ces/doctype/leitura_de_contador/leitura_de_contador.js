@@ -27,6 +27,12 @@ frappe.ui.form.on("Leitura De Contador", {
 		calcular_diferenca(frm);
 	},
 
+	// estimates use the minimum consumption (CeS Configuracoes)
+	estimar(frm) {
+		if (!frm.doc.estimar || frm.doc.valor_a_estimar) return;
+		ces.get_config().then((cfg) => frm.set_value("valor_a_estimar", cfg.consumo_minimo));
+	},
+
 	valor_a_estimar(frm) {
 		frm.set_value("nova_leitura", (frm.doc.valor_a_estimar || 0) + (frm.doc.leitura_previa || 0));
 	},

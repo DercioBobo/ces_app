@@ -145,7 +145,7 @@ def get_contexto():
 		"ver_todas": permitidas is None,
 		"motivos": frappe.get_all("Motivo De Estimativa", pluck="name", order_by="name asc"),
 		"estados": _estados(),
-		"estimativa_padrao": config.estimativa_em_massa,
+		"estimativa_padrao": config.consumo_minimo,
 		"motivo_padrao": config.motivo_estimativa_em_massa,
 		"dias_verificacao": config.dias_verificacao_leitura,
 		"fator_consumo_alto": config.fator_consumo_alto or 3,
@@ -318,7 +318,7 @@ def registar_leitura(
 
 	leitura_previa = cint(cliente.custom_ultima_leitura_do_contador)
 	if estimar:
-		valor = cint(valor_a_estimar) if valor_a_estimar not in (None, "") else cint(config.estimativa_em_massa)
+		valor = cint(valor_a_estimar) if valor_a_estimar not in (None, "") else cint(config.consumo_minimo)
 		nova = leitura_previa + valor
 	else:
 		valor = 0

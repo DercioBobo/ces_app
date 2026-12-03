@@ -57,7 +57,7 @@ class LeituraEmMassa(Document):
 						"numero_do_contador": customer.custom_numero_do_contador or 0,
 						"estimar": 1,
 						"motivo_de_estimar": config.motivo_estimativa_em_massa,
-						"valor_a_estimar": config.estimativa_em_massa,
+						"valor_a_estimar": config.consumo_minimo,
 						"data_da_leitura": data_leitura,
 						"utilizador": frappe.session.user,
 						"estado_contador": estado,

@@ -49,6 +49,10 @@ class LeituraDeContador(Document):
 	def calcular_leituras(self):
 		"""Server-side version of the form logic, so readings created by
 		code (e.g. Leitura Em Massa) or imports are calculated too."""
+		if self.estimar and not self.valor_a_estimar:
+			from ces_app.ces.doctype.ces_configuracoes.ces_configuracoes import get_config
+
+			self.valor_a_estimar = cint(get_config().consumo_minimo)
 		if self.estimar and self.valor_a_estimar and not self.nova_leitura:
 			self.nova_leitura = cint(self.leitura_previa) + cint(self.valor_a_estimar)
 
