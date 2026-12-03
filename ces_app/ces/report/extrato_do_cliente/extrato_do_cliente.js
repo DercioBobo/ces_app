@@ -4,6 +4,27 @@
 // Extrato do Cliente: statement of account (ces_app/.../extrato_do_cliente.py).
 // Print / PDF uses extrato_do_cliente.html, laid out like a bank statement.
 
+const CES_MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+// last 24 months as "YYYY-MM" → "Outubro 2026"
+function ces_meses_opcoes() {
+	const hoje = new Date();
+	const op = [{ value: "", label: "" }];
+	for (let i = 0; i < 24; i++) {
+		const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+		op.push({ value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, label: `${CES_MESES[d.getMonth()]} ${d.getFullYear()}` });
+	}
+	return op;
+}
+
+// period = month before the readings (readings of November bill October)
+function ces_mes_mais(valor, n) {
+	if (!valor) return "";
+	const [a, m] = valor.split("-").map(Number);
+	const d = new Date(a, m - 1 + n, 1);
+	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
 frappe.query_reports["Extrato do Cliente"] = {
 	filters: [
 		{
@@ -18,14 +39,44 @@ frappe.query_reports["Extrato do Cliente"] = {
 			label: __("De"),
 			fieldtype: "Date",
 			default: frappe.datetime.month_start(frappe.datetime.add_months(frappe.datetime.get_today(), -11)),
-			reqd: 1,
 		},
 		{
 			fieldname: "to_date",
 			label: __("Até"),
 			fieldtype: "Date",
 			default: frappe.datetime.get_today(),
-			reqd: 1,
+		},
+		{
+			fieldname: "periodo",
+			label: __("Período de facturação"),
+			fieldtype: "Select",
+			options: ces_meses_opcoes(),
+			depends_on: "eval:doc.vista == 'Por factura'",
+			on_change(report) {
+				const v = report.get_filter_value("periodo");
+				const mes = ces_mes_mais(v, 1);
+				if (report.get_filter_value("mes_leitura") !== mes) {
+					report.set_filter_value("mes_leitura", mes); // refreshes
+				} else {
+					report.refresh();
+				}
+			},
+		},
+		{
+			fieldname: "mes_leitura",
+			label: __("Mês da leitura"),
+			fieldtype: "Select",
+			options: ces_meses_opcoes(),
+			depends_on: "eval:doc.vista == 'Por factura'",
+			on_change(report) {
+				const v = report.get_filter_value("mes_leitura");
+				const periodo = ces_mes_mais(v, -1);
+				if (report.get_filter_value("periodo") !== periodo) {
+					report.set_filter_value("periodo", periodo);
+				} else {
+					report.refresh();
+				}
+			},
 		},
 		{
 			fieldname: "vista",

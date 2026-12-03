@@ -19,7 +19,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import add_months, cint, flt, get_first_day, getdate, nowdate
+from frappe.utils import add_months, cint, flt, get_first_day, get_last_day, getdate, nowdate
 
 from ces_app.ces.doctype.ces_configuracoes.ces_configuracoes import get_config
 from ces_app.impressao import periodo_de
@@ -93,12 +93,22 @@ PAGA, A_VENCER, VENCIDA, POR_SUBMETER = "Paga", "A vencer", "Vencida", "Por subm
 def por_factura(filters, inicio, fim, cliente):
 	"""One line per invoice (newest first), with paid / owed / state."""
 	hoje = getdate(nowdate())
+	# by reading month / billing period (the period is the month before the readings):
+	# then the invoice dates do not matter
+	mes = mes_da_leitura(filters)
+	if mes:
+		cond, valores = (
+			"COALESCE(custom_data_da_ultima_leitura, posting_date) BETWEEN %s AND %s",
+			(get_first_day(mes), get_last_day(mes)),
+		)
+	else:
+		cond, valores = "posting_date BETWEEN %s AND %s", (inicio, fim)
 	facturas = frappe.db.sql(
-		"""SELECT name, posting_date, due_date, docstatus, grand_total, outstanding_amount, creation
+		f"""SELECT name, posting_date, due_date, docstatus, grand_total, outstanding_amount, creation
 		FROM `tabSales Invoice`
-		WHERE customer = %s AND docstatus < 2 AND is_return = 0 AND posting_date BETWEEN %s AND %s
+		WHERE customer = %s AND docstatus < 2 AND is_return = 0 AND {cond}
 		ORDER BY posting_date DESC, creation DESC""",
-		(filters.customer, inicio, fim),
+		(filters.customer, *valores),
 		as_dict=True,
 	)
 
@@ -171,6 +181,15 @@ def por_factura(filters, inicio, fim, cliente):
 	if credito > 0:
 		resumo.append({"label": _("Crédito por associar"), "value": credito, "datatype": "Currency", "currency": moeda, "indicator": "Blue"})
 	return colunas_factura(), linhas, None, None, resumo
+
+
+def mes_da_leitura(filters):
+	"""First day of the reading month chosen, directly or through the billing period."""
+	if filters.mes_leitura:
+		return getdate(f"{filters.mes_leitura}-01")
+	if filters.periodo:
+		return add_months(getdate(f"{filters.periodo}-01"), 1)
+	return None
 
 
 def colunas_factura():
