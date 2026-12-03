@@ -41,6 +41,12 @@ ideas for later. Tick items as they are finished.
 - [x] **Central de Pagamentos** (page, based on siges): find invoices, pay one or several of a
       customer with one Payment Entry (drafts submitted first), submit drafts, remove fines
       (draft: line deleted; submitted: Journal Entry write-off), receipt opened after paying
+- [x] **Duplicate customers**: warning on the Customer form while typing a new name; saving a
+      new customer with the same name (or meter) as an existing one is refused until "É outra
+      pessoa" is clicked
+- [x] **Saúde dos Clientes** page: possible duplicates side by side (merge, refused while both
+      have an invoice for the same month; "não são duplicados"), never paid (+45 days),
+      no activity (+60 days); desactivar / apagar
 
 ## To check on the server
 
@@ -69,6 +75,8 @@ ideas for later. Tick items as they are finished.
 - [ ] Central de Pagamentos: every Mode of Payment needs its account for the company (Modo de
       Pagamento > Contas); try one payment, one "Submeter e pagar", one fine removal on a draft
       and on a submitted invoice; check the receipt print format of Payment Entry
+- [ ] Saúde dos Clientes: go through the "Alta" duplicates first; merge one test pair and check
+      its invoices, payments, readings and Extrato on the kept customer
 - [ ] Next billing run: check the Impressão is created automatically, with the right período
       and all invoices, and that the print still looks right
 - [ ] Open the **Painel do Gestor** for the last few months and compare the totals with the
@@ -99,6 +107,8 @@ ideas for later. Tick items as they are finished.
 - [ ] **D — Painel shows the month's stage**: read → billed → printed → submitted
 
 ## Ideas for later
+
+- Duplicates: merge several customers at once; a weekly e-mail to the gestor with new duplicates
 
 - [ ] **Offline mode for readers** — save readings without signal and send them when back online
 - [ ] SMS to customers (invoice ready, due date, overdue reminder)

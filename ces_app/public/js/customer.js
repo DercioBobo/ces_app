@@ -5,8 +5,12 @@
 // last readings, invoices, payments and fines in one place (ces_app/historico.py).
 
 frappe.ui.form.on("Customer", {
+	// new customer: warn while typing if it looks like an existing one (ces_app/clientes.py)
+	customer_name: (frm) => ces_duplicados.verificar_depois(frm),
+	custom_numero_do_contador: (frm) => ces_duplicados.verificar_depois(frm),
+
 	refresh(frm) {
-		if (frm.is_new()) return;
+		if (frm.is_new()) return ces_duplicados.verificar(frm);
 		ces_historico.mostrar(frm);
 		frm.add_custom_button(__("Pagar"), () => frappe.set_route("central-pagamentos", { cliente: frm.doc.name }));
 		frm.add_custom_button(__("Extrato"), () =>
@@ -155,5 +159,45 @@ const ces_historico = {
 		} else {
 			$sec.find(".ces-grafico").html(`<div class="text-muted small">${__("Sem leituras.")}</div>`);
 		}
+	},
+};
+
+const ces_duplicados = {
+	verificar_depois(frm) {
+		if (!frm.is_new()) return;
+		clearTimeout(frm._ces_dup);
+		frm._ces_dup = setTimeout(() => ces_duplicados.verificar(frm), 500);
+	},
+
+	async verificar(frm) {
+		if (!frm.is_new() || frm.doc.custom_verificado_duplicados || !frm.doc.customer_name) {
+			frm.set_intro("");
+			return;
+		}
+		const lista = await frappe.xcall("ces_app.clientes.possiveis_duplicados", {
+			nome: frm.doc.customer_name,
+			excluir: frm.doc.name,
+			contador: frm.doc.custom_numero_do_contador || null,
+		});
+		if (!frm.is_new()) return;
+		if (!lista.length) {
+			frm.set_intro("");
+			return;
+		}
+		const esc = frappe.utils.escape_html;
+		const itens = lista.map((d) =>
+			`<li><a href="/app/customer/${encodeURIComponent(d.name)}" target="_blank"><b>${esc(d.customer_name)}</b></a>
+			<span class="text-muted">${esc(d.name)}${d.contador ? " · " + __("contador") + " " + esc(d.contador) : ""}${d.unidade ? " · " + esc(d.unidade) : ""}</span>
+			— ${esc(d.motivos.join(", "))}</li>`).join("");
+		frm.set_intro(
+			`<b>${__("Este cliente pode já existir:")}</b><ul style="margin:6px 0">${itens}</ul>
+			${__("Se for um destes, não crie outro: use o existente.")}
+			<button class="btn btn-xs btn-default ces-outra-pessoa" style="margin-left:8px">${__("É outra pessoa")}</button>`,
+			lista.some((d) => d.nivel === "Alta") ? "red" : "orange"
+		);
+		frm.$wrapper.find(".ces-outra-pessoa").on("click", () => {
+			frm.set_value("custom_verificado_duplicados", 1);
+			frm.set_intro("");
+		});
 	},
 };

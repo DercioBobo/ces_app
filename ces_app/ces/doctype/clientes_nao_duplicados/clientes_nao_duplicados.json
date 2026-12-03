@@ -1,0 +1,103 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-09 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "cliente_a",
+  "nome_a",
+  "column_break_b",
+  "cliente_b",
+  "nome_b",
+  "section_nota",
+  "nota"
+ ],
+ "fields": [
+  {
+   "fieldname": "cliente_a",
+   "fieldtype": "Link",
+   "label": "Cliente A",
+   "options": "Customer",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "nome_a",
+   "fieldtype": "Data",
+   "label": "Nome A",
+   "fetch_from": "cliente_a.customer_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_b",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cliente_b",
+   "fieldtype": "Link",
+   "label": "Cliente B",
+   "options": "Customer",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "nome_b",
+   "fieldtype": "Data",
+   "label": "Nome B",
+   "fetch_from": "cliente_b.customer_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_nota",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "nota",
+   "fieldtype": "Small Text",
+   "label": "Nota"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-09 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "CeS",
+ "name": "Clientes Nao Duplicados",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "share": 1,
+   "email": 1
+  },
+  {
+   "role": "CeS Gestor",
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "share": 1,
+   "email": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "description": "Clientes com nomes parecidos confirmados como pessoas diferentes (Saúde dos Clientes)."
+}

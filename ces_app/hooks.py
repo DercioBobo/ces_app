@@ -26,7 +26,10 @@ doctype_js = {
 
 doc_events = {
 	"Customer": {
-		"validate": "ces_app.events.customer.set_endereco_do_cliente",
+		"validate": [
+			"ces_app.events.customer.set_endereco_do_cliente",
+			"ces_app.clientes.validar_duplicado",
+		],
 	},
 }
 
