@@ -31,6 +31,11 @@ ideas for later. Tick items as they are finished.
 - [x] **Processamento de Facturas step panel**: Leituras → Clientes sem leitura → Facturas →
       Impressão, proposes the next step, live status while invoices are created; "Submeter
       Facturas" removed (fined invoices are submitted automatically)
+- [x] **Drafts count as billed and owed** in the Painel and the customer history (an unpaid
+      draft is owed in full: customers pay only after the invoice is submitted)
+- [x] **Every estimate uses the Consumo Mínimo** (5 m³) from CeS Configuracoes: Leitura em
+      Massa, readers' app, reading form; the old "Valor Estimado" (6) setting is hidden
+- [x] Painel do Gestor opens full width
 
 ## To check on the server
 
@@ -72,10 +77,6 @@ ideas for later. Tick items as they are finished.
 
 ## Open questions
 
-- [ ] Show draft invoices as "por submeter" in the Painel / customer history? (drafts are not
-      in ERPNext's receivables until submitted)
-- [ ] Unread customers are billed 5 m³ (consumo mínimo) but the readers' estimate default is
-      6 m³ (estimativa em massa) — should both be 5?
 - [ ] "Limite de submissão" (5000) in CeS Configuracoes is no longer used (Submeter Facturas was
       removed) — remove the setting?
 

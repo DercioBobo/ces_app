@@ -11,7 +11,13 @@ frappe.pages["painel-ces"].on_page_load = function (wrapper) {
 };
 
 frappe.pages["painel-ces"].on_page_show = function (wrapper) {
+	$(document.body).addClass("full-width");
 	if (wrapper.painel && wrapper.painel.carregado) wrapper.painel.carregar();
+};
+
+frappe.pages["painel-ces"].on_page_hide = function () {
+	// back to the user's own full-width choice on other pages
+	frappe.ui.toolbar.set_fullwidth_if_enabled();
 };
 
 class PainelCeS {
@@ -147,10 +153,14 @@ class PainelCeS {
 		const kpis = [
 			cartao(__("Leituras"), `${pct_lidos}%`, __("{0} de {1} clientes · {2} estimadas", [this.num(L.lidos), this.num(L.clientes), this.num(L.estimadas)]),
 				{ barra: pct_lidos, cor_barra: pct_lidos >= 90 ? "green" : "orange", accao: "leituras" }),
-			cartao(__("Facturado"), this.moeda(F.valor), __("{0} facturas · {1} m³", [this.num(F.facturas), this.num(F.m3)]), { accao: "facturas_mes" }),
+			cartao(__("Facturado"), this.moeda(F.valor),
+				__("{0} facturas · {1} m³", [this.num(F.facturas), this.num(F.m3)]) + (F.rascunhos ? "<br>" + __("{0} em rascunho", [this.num(F.rascunhos)]) : ""),
+				{ accao: "facturas_mes" }),
 			cartao(__("Cobrado"), this.moeda(C.valor), C.taxa == null ? __("{0} pagamentos", [this.num(C.pagamentos)]) : __("{0}% do facturado · {1} pagamentos", [C.taxa, this.num(C.pagamentos)]),
 				{ barra: C.taxa == null ? null : C.taxa, cor_barra: C.taxa >= 80 ? "green" : "orange", accao: "pagamentos_mes" }),
-			cartao(__("Dívida total (hoje)"), this.moeda(D.total), __("{0} clientes", [this.num(D.clientes)]), { cor: D.total > 0 ? "red" : null, accao: "divida" }),
+			cartao(__("Dívida total (hoje)"), this.moeda(D.total),
+				__("{0} clientes", [this.num(D.clientes)]) + (D.em_rascunho ? "<br>" + __("{0} em facturas por submeter", [this.moeda(D.em_rascunho)]) : ""),
+				{ cor: D.total > 0 ? "red" : null, accao: "divida" }),
 			cartao(__("Vencido (hoje)"), this.moeda(D.vencido), __("{0} clientes · a vencer {1}", [this.num(D.clientes_vencido), this.moeda(D.a_vencer)]), { cor: D.vencido > 0 ? "red" : null, accao: "vencidas" }),
 			cartao(__("Multas do mês"), this.num(F.multas), this.moeda(F.valor_multas), { cor: F.multas ? "orange" : null }),
 		].join("");
@@ -299,6 +309,7 @@ class PainelCeS {
 	}
 
 	ligar_eventos() {
+		const EM_DIVIDA = ["Draft", "Unpaid", "Overdue", "Partly Paid", "Unpaid and Discounted", "Overdue and Discounted", "Partly Paid and Discounted"];
 		const per = () => this.filtros_periodo();
 		const accoes = {
 			por_ler: () => frappe.new_doc("Leitura Em Massa"),
@@ -306,10 +317,13 @@ class PainelCeS {
 			leituras_rascunho: () => frappe.set_route("List", "Leitura De Contador", { docstatus: 0, data_da_leitura: per() }),
 			alertas: () => this.abrir_alertas(),
 			facturas_rascunho: () => frappe.set_route("List", "Sales Invoice", { docstatus: 0, posting_date: per() }),
-			facturas_mes: () => frappe.set_route("List", "Sales Invoice", { docstatus: 1, posting_date: per() }),
+			facturas_mes: () => frappe.set_route("List", "Sales Invoice", { docstatus: ["!=", 2], is_return: 0, posting_date: per() }),
 			pagamentos_mes: () => frappe.set_route("List", "Payment Entry", { docstatus: 1, payment_type: "Receive", posting_date: per() }),
-			divida: () => frappe.set_route("List", "Sales Invoice", { docstatus: 1, outstanding_amount: [">", 0] }),
-			vencidas: () => frappe.set_route("List", "Sales Invoice", { status: "Overdue" }),
+			// drafts are owed in full, like the totals on the cards
+			divida: () => frappe.set_route("List", "Sales Invoice", { status: ["in", EM_DIVIDA], is_return: 0 }),
+			vencidas: () => frappe.set_route("List", "Sales Invoice", {
+				status: ["in", EM_DIVIDA], is_return: 0, due_date: ["<", frappe.datetime.get_today()],
+			}),
 			processar: () => frappe.new_doc("Processamento de Facturas"),
 		};
 		this.$corpo.find("[data-accao]").on("click", (e) => {

@@ -68,16 +68,19 @@ def get_historico_cliente(customer):
 		limit=12,
 	)
 
-	submetidas = {"customer": customer, "docstatus": 1}
-	em_divida = frappe.get_all(
-		"Sales Invoice",
-		filters={**submetidas, "outstanding_amount": [">", 0]},
-		fields=["name", "due_date", "outstanding_amount"],
-	)
-	saldo = sum(flt(f.outstanding_amount) for f in em_divida)
+	# drafts are owed in full (customers pay after the invoice is submitted)
+	validas = {"customer": customer, "docstatus": ["<", 2], "is_return": 0}
+	em_divida = []
+	for f in frappe.get_all(
+		"Sales Invoice", filters=validas, fields=["name", "due_date", "docstatus", "grand_total", "outstanding_amount"]
+	):
+		f.em_divida = flt(f.grand_total) if f.docstatus == 0 else flt(f.outstanding_amount)
+		if f.em_divida > 0:
+			em_divida.append(f)
+	saldo = sum(f.em_divida for f in em_divida)
 	vencidas = [f for f in em_divida if f.due_date and getdate(f.due_date) < hoje]
 
-	facturado_ano = _soma("Sales Invoice", {**submetidas, "posting_date": [">=", ha_um_ano]}, "grand_total")
+	facturado_ano = _soma("Sales Invoice", {**validas, "posting_date": [">=", ha_um_ano]}, "grand_total")
 
 	# ---------------------------------------------------------------- payments
 	pagamentos = frappe.get_all(
@@ -111,7 +114,7 @@ def get_historico_cliente(customer):
 			.select(frappe.qb.functions.Count(sii.name), frappe.qb.functions.Sum(sii.amount))
 			.where(
 				(si.customer == customer)
-				& (si.docstatus == 1)
+				& (si.docstatus < 2)
 				& (sii.item_code == config.item_multa)
 				& (si.posting_date >= ha_um_ano)
 			)
@@ -127,7 +130,8 @@ def get_historico_cliente(customer):
 			"saldo": saldo,
 			"facturas_em_divida": len(em_divida),
 			"facturas_vencidas": len(vencidas),
-			"valor_vencido": sum(flt(f.outstanding_amount) for f in vencidas),
+			"valor_vencido": sum(f.em_divida for f in vencidas),
+			"em_rascunho": sum(f.em_divida for f in em_divida if f.docstatus == 0),
 			"facturado_ano": facturado_ano,
 			"pago_ano": pago_ano,
 			"media_consumo": media_consumo(leituras),

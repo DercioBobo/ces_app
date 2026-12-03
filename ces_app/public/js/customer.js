@@ -46,7 +46,9 @@ const ces_historico = {
 
 		const ultima = r.ultima_leitura;
 		const tiles = [
-			tile(__("Em dívida"), moeda(r.saldo), __("{0} factura(s)", [r.facturas_em_divida]), r.saldo > 0 ? "red" : "green"),
+			tile(__("Em dívida"), moeda(r.saldo),
+				__("{0} factura(s)", [r.facturas_em_divida]) + (r.em_rascunho ? " · " + __("{0} por submeter", [moeda(r.em_rascunho)]) : ""),
+				r.saldo > 0 ? "red" : "green"),
 			tile(__("Vencido"), moeda(r.valor_vencido), __("{0} factura(s) vencida(s)", [r.facturas_vencidas]), r.facturas_vencidas ? "red" : null),
 			tile(__("Consumo médio"), (r.media_consumo || 0) + " m³", __("últimas leituras reais")),
 			tile(
@@ -95,7 +97,7 @@ const ces_historico = {
 			h.facturas.map((f) => `<tr>
 				<td>${link("Sales Invoice", f.name)}<div class="text-muted">${data(f.posting_date)}${f.custom_multa_aplicada ? " · " + __("multa") : ""}</div></td>
 				<td>${moeda(f.grand_total)}</td>
-				<td>${f.docstatus === 1 && f.outstanding_amount > 0 ? moeda(f.outstanding_amount) : ""} ${estado_factura(f)}</td>
+				<td>${f.docstatus === 0 ? moeda(f.grand_total) : f.outstanding_amount > 0 ? moeda(f.outstanding_amount) : ""} ${estado_factura(f)}</td>
 			</tr>`),
 			__("Sem facturas.")
 		);

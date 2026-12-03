@@ -7,6 +7,10 @@ One call returns the whole month: readings progress, billing, collections,
 debts (aging, by unit, top debtors), alerts, readers and what is left to do.
 Debts are always "as of today"; everything else is for the chosen month.
 Optional filter: reading unit (the customer's unit).
+
+Draft invoices count as billed and owed: invoices stay in draft until the fine
+can be added (and are submitted before the customer pays), so an unpaid draft
+is owed in full. Submitted invoices count their outstanding amount.
 """
 
 from collections import Counter
@@ -19,6 +23,10 @@ from ces_app.alertas import TIPOS, calcular_alertas
 from ces_app.ces.doctype.ces_configuracoes.ces_configuracoes import get_config
 
 ROLES = {"CeS Gestor", "System Manager"}
+
+# amount still owed on an invoice: drafts are unpaid (customers pay after submission)
+EM_DIVIDA = "(CASE WHEN si.docstatus = 0 THEN si.grand_total ELSE si.outstanding_amount END)"
+VALIDA = "si.docstatus < 2 AND si.is_return = 0"
 
 
 def _verificar_acesso():
@@ -68,15 +76,11 @@ def get_painel(mes=None, unidade=None):
 	# ------------------------------------------------------------ billing
 	facturas = _um(
 		f"""SELECT COUNT(*) AS total, COALESCE(SUM(si.grand_total), 0) AS valor,
-			COALESCE(SUM(si.outstanding_amount), 0) AS por_pagar
+			COALESCE(SUM({EM_DIVIDA}), 0) AS por_pagar,
+			COALESCE(SUM(si.docstatus = 0), 0) AS rascunhos,
+			COALESCE(SUM(CASE WHEN si.docstatus = 0 THEN si.grand_total END), 0) AS valor_rascunhos
 		FROM `tabSales Invoice` si{j_si}
-		WHERE si.docstatus = 1 AND si.is_return = 0 AND si.posting_date BETWEEN %(inicio)s AND %(fim)s{f_cli}""",
-		p,
-	)
-	rascunhos = _um(
-		f"""SELECT COUNT(*) AS total, COALESCE(SUM(si.grand_total), 0) AS valor
-		FROM `tabSales Invoice` si{j_si}
-		WHERE si.docstatus = 0 AND si.posting_date BETWEEN %(inicio)s AND %(fim)s{f_cli}""",
+		WHERE {VALIDA} AND si.posting_date BETWEEN %(inicio)s AND %(fim)s{f_cli}""",
 		p,
 	)
 
@@ -86,7 +90,7 @@ def get_painel(mes=None, unidade=None):
 		m3_facturados = _um(
 			f"""SELECT COALESCE(SUM(sii.qty), 0) AS m3
 			FROM `tabSales Invoice Item` sii JOIN `tabSales Invoice` si ON si.name = sii.parent{j_si}
-			WHERE si.docstatus = 1 AND si.is_return = 0 AND si.posting_date BETWEEN %(inicio)s AND %(fim)s
+			WHERE {VALIDA} AND si.posting_date BETWEEN %(inicio)s AND %(fim)s
 				AND sii.item_code IN %(itens)s{f_cli}""",
 			{**p, "itens": tuple(itens_agua)},
 		).m3
@@ -120,27 +124,28 @@ def get_painel(mes=None, unidade=None):
 
 	# ------------------------------------------------------------ debts (today)
 	divida = _um(
-		f"""SELECT COALESCE(SUM(si.outstanding_amount), 0) AS total,
+		f"""SELECT COALESCE(SUM({EM_DIVIDA}), 0) AS total,
+			COALESCE(SUM(CASE WHEN si.docstatus = 0 THEN si.grand_total END), 0) AS em_rascunho,
 			COUNT(DISTINCT si.customer) AS clientes,
-			COALESCE(SUM(CASE WHEN si.due_date < %(hoje)s THEN si.outstanding_amount END), 0) AS vencido,
+			COALESCE(SUM(CASE WHEN si.due_date < %(hoje)s THEN {EM_DIVIDA} END), 0) AS vencido,
 			COUNT(DISTINCT CASE WHEN si.due_date < %(hoje)s THEN si.customer END) AS clientes_vencido,
-			COALESCE(SUM(CASE WHEN si.due_date >= %(hoje)s THEN si.outstanding_amount END), 0) AS a_vencer,
-			COALESCE(SUM(CASE WHEN DATEDIFF(%(hoje)s, si.due_date) BETWEEN 1 AND 30 THEN si.outstanding_amount END), 0) AS d30,
-			COALESCE(SUM(CASE WHEN DATEDIFF(%(hoje)s, si.due_date) BETWEEN 31 AND 60 THEN si.outstanding_amount END), 0) AS d60,
-			COALESCE(SUM(CASE WHEN DATEDIFF(%(hoje)s, si.due_date) BETWEEN 61 AND 90 THEN si.outstanding_amount END), 0) AS d90,
-			COALESCE(SUM(CASE WHEN DATEDIFF(%(hoje)s, si.due_date) > 90 THEN si.outstanding_amount END), 0) AS mais90
+			COALESCE(SUM(CASE WHEN si.due_date >= %(hoje)s THEN {EM_DIVIDA} END), 0) AS a_vencer,
+			COALESCE(SUM(CASE WHEN DATEDIFF(%(hoje)s, si.due_date) BETWEEN 1 AND 30 THEN {EM_DIVIDA} END), 0) AS d30,
+			COALESCE(SUM(CASE WHEN DATEDIFF(%(hoje)s, si.due_date) BETWEEN 31 AND 60 THEN {EM_DIVIDA} END), 0) AS d60,
+			COALESCE(SUM(CASE WHEN DATEDIFF(%(hoje)s, si.due_date) BETWEEN 61 AND 90 THEN {EM_DIVIDA} END), 0) AS d90,
+			COALESCE(SUM(CASE WHEN DATEDIFF(%(hoje)s, si.due_date) > 90 THEN {EM_DIVIDA} END), 0) AS mais90
 		FROM `tabSales Invoice` si{j_si}
-		WHERE si.docstatus = 1 AND si.outstanding_amount > 0{f_cli}""",
+		WHERE {VALIDA} AND {EM_DIVIDA} > 0{f_cli}""",
 		p,
 	)
 
 	divida_por_unidade = frappe.db.sql(
 		f"""SELECT COALESCE(NULLIF(c.custom_unidade_de_leitura, ''), %(sem)s) AS unidade,
-			SUM(si.outstanding_amount) AS total,
-			SUM(CASE WHEN si.due_date < %(hoje)s THEN si.outstanding_amount ELSE 0 END) AS vencido,
+			SUM({EM_DIVIDA}) AS total,
+			SUM(CASE WHEN si.due_date < %(hoje)s THEN {EM_DIVIDA} ELSE 0 END) AS vencido,
 			COUNT(DISTINCT si.customer) AS clientes
 		FROM `tabSales Invoice` si{j_si}
-		WHERE si.docstatus = 1 AND si.outstanding_amount > 0{f_cli}
+		WHERE {VALIDA} AND {EM_DIVIDA} > 0{f_cli}
 		GROUP BY 1 ORDER BY total DESC""",
 		{**p, "sem": _("Sem unidade")},
 		as_dict=True,
@@ -149,11 +154,11 @@ def get_painel(mes=None, unidade=None):
 	maiores_devedores = frappe.db.sql(
 		f"""SELECT si.customer, c.customer_name, c.custom_telefone AS telefone,
 			c.custom_unidade_de_leitura AS unidade,
-			SUM(si.outstanding_amount) AS total,
-			SUM(CASE WHEN si.due_date < %(hoje)s THEN si.outstanding_amount ELSE 0 END) AS vencido,
+			SUM({EM_DIVIDA}) AS total,
+			SUM(CASE WHEN si.due_date < %(hoje)s THEN {EM_DIVIDA} ELSE 0 END) AS vencido,
 			COUNT(*) AS facturas, MIN(si.due_date) AS mais_antiga
 		FROM `tabSales Invoice` si{j_si}
-		WHERE si.docstatus = 1 AND si.outstanding_amount > 0{f_cli}
+		WHERE {VALIDA} AND {EM_DIVIDA} > 0{f_cli}
 		GROUP BY si.customer, c.customer_name, c.custom_telefone, c.custom_unidade_de_leitura
 		ORDER BY total DESC LIMIT 10""",
 		p,
@@ -194,7 +199,7 @@ def get_painel(mes=None, unidade=None):
 	t_facturado = por_mes(
 		f"""SELECT DATE_FORMAT(si.posting_date, '%%Y-%%m') AS mes, SUM(si.grand_total) AS valor
 		FROM `tabSales Invoice` si{j_si}
-		WHERE si.docstatus = 1 AND si.is_return = 0 AND si.posting_date BETWEEN %(inicio_ano)s AND %(fim)s{f_cli}
+		WHERE {VALIDA} AND si.posting_date BETWEEN %(inicio_ano)s AND %(fim)s{f_cli}
 		GROUP BY 1"""
 	)
 	t_cobrado = por_mes(
@@ -238,8 +243,8 @@ def get_painel(mes=None, unidade=None):
 			"facturas": facturas.total,
 			"valor": facturas.valor,
 			"por_pagar": facturas.por_pagar,
-			"rascunhos": rascunhos.total,
-			"valor_rascunhos": rascunhos.valor,
+			"rascunhos": facturas.rascunhos,
+			"valor_rascunhos": facturas.valor_rascunhos,
 			"m3": m3_facturados,
 			"multas": multas.quantidade,
 			"valor_multas": multas.valor,
