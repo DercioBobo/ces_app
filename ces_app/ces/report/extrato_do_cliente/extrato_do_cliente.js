@@ -27,6 +27,26 @@ frappe.query_reports["Extrato do Cliente"] = {
 			default: frappe.datetime.get_today(),
 			reqd: 1,
 		},
+		{
+			fieldname: "vista",
+			label: __("Vista"),
+			fieldtype: "Select",
+			options: ["Por factura", "Movimentos"],
+			default: "Por factura",
+			reqd: 1,
+		},
+		{
+			fieldname: "estado",
+			label: __("Estado"),
+			fieldtype: "MultiSelectList",
+			depends_on: "eval:doc.vista == 'Por factura'",
+			get_data(txt) {
+				txt = (txt || "").toLowerCase();
+				return ["Paga", "A vencer", "Vencida", "Por submeter"]
+					.filter((v) => v.toLowerCase().includes(txt))
+					.map((v) => ({ value: v, description: __(v) }));
+			},
+		},
 	],
 
 	formatter(value, row, column, data, default_formatter) {
@@ -36,10 +56,15 @@ frappe.query_reports["Extrato do Cliente"] = {
 			return "";
 		}
 		let html = default_formatter(value, row, column, data);
+		if (column.fieldname === "saldo" && !data.negrito && data.estado === "Paga") return "";
 		if (column.fieldname === "saldo" && !data.negrito) {
 			html = `<span style="color: var(--${data.saldo > 0 ? "red" : "green"}-600)">${html}</span>`;
 		}
-		if (column.fieldname === "credito" && data.credito) {
+		if (column.fieldname === "estado" && data.estado) {
+			const cor = { Paga: "green", Vencida: "red", "A vencer": "blue", "Por submeter": "orange" }[data.estado] || "gray";
+			html = `<span class="indicator-pill ${cor}">${__(data.estado)}</span>`;
+		}
+		if ((column.fieldname === "credito" && data.credito) || (column.fieldname === "pago" && data.pago && !data.negrito)) {
 			html = `<span style="color: var(--green-600)">${html}</span>`;
 		}
 		if (column.fieldname === "descricao" && data.rascunho) {

@@ -4,6 +4,11 @@
 	var inicial = linhas.length ? linhas[0] : {};
 	var final = linhas.length ? linhas[linhas.length - 1] : {};
 	var movimentos = linhas.slice(1, -1);
+	var por_factura = (filters.vista || "Por factura") === "Por factura";
+	var facturas = linhas.filter(function (l) { return l.documento; });
+	var total = linhas.filter(function (l) { return l.total; })[0] || {};
+	var credito_livre = linhas.filter(function (l) { return l.credito_livre; })[0];
+	var cor_estado = { "Paga": "#1f7a4d", "Vencida": "#c0392b", "A vencer": "#0b5cad", "Por submeter": "#c2620a" };
 	var empresa = frappe.defaults.get_user_default("company") || frappe.defaults.get_global_default("company") || "";
 	var dinheiro = function (v) { return format_currency(v || 0); };
 	var dia = function (d) { return d ? frappe.datetime.str_to_user(d) : ""; };
@@ -65,6 +70,55 @@
 		</div>
 	</div>
 
+{% if (por_factura) { %}
+	<div class="ext-resumo">
+		<div><span>{%= __("Facturado") %}</span><b>{%= dinheiro(total.valor) %}</b></div>
+		<div><span>{%= __("Pago") %}</span><b>{%= dinheiro(total.pago) %}</b></div>
+		<div><span>{%= __("Vencido") %}</span><b>{%= dinheiro(total.vencido) %}</b></div>
+		<div><span>{%= __("Em dívida") %}</span><b>{%= dinheiro(total.saldo) %}</b></div>
+	</div>
+
+	<table class="ext-mov">
+		<thead>
+			<tr>
+				<th style="width: 11%">{%= __("Data") %}</th>
+				<th>{%= __("Factura") %}</th>
+				<th style="width: 11%">{%= __("Vencimento") %}</th>
+				<th class="num" style="width: 13%">{%= __("Valor") %}</th>
+				<th class="num" style="width: 13%">{%= __("Pago") %}</th>
+				<th class="num" style="width: 13%">{%= __("Em dívida") %}</th>
+				<th style="width: 12%">{%= __("Estado") %}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for (var i = 0; i < facturas.length; i++) { var f = facturas[i]; %}
+			<tr>
+				<td>{%= dia(f.posting_date) %}</td>
+				<td>{%= f.descricao %}<div class="ext-doc">{%= f.documento %}</div></td>
+				<td>{%= dia(f.due_date) %}</td>
+				<td class="num">{%= dinheiro(f.valor) %}</td>
+				<td class="num">{%= f.pago ? dinheiro(f.pago) : "" %}</td>
+				<td class="num">{%= f.saldo > 0 ? dinheiro(f.saldo) : "" %}</td>
+				<td style="white-space: nowrap"><b style="color: {%= cor_estado[f.estado] || "#1f272e" %}">{%= __(f.estado) %}</b></td>
+			</tr>
+			{% } %}
+			{% if (!facturas.length) { %}
+			<tr><td colspan="7" style="text-align:center; color:#6b7280; padding: 14px">{%= __("Sem facturas neste período.") %}</td></tr>
+			{% } %}
+			<tr class="saldo">
+				<td colspan="3">{%= __("Total") %}</td>
+				<td class="num">{%= dinheiro(total.valor) %}</td>
+				<td class="num">{%= dinheiro(total.pago) %}</td>
+				<td class="num">{%= dinheiro(total.saldo) %}</td>
+				<td></td>
+			</tr>
+		</tbody>
+	</table>
+	{% if (credito_livre) { %}
+	<p style="margin-top:8px">{%= __("Pagamentos ainda não associados a facturas (crédito do cliente)") %}: <b>{%= dinheiro(credito_livre.pago) %}</b></p>
+	{% } %}
+
+{% } else { %}
 	<div class="ext-resumo">
 		<div><span>{%= __("Saldo anterior") %}</span><b>{%= dinheiro(inicial.saldo) %}</b></div>
 		<div><span>{%= __("Facturado") %}</span><b>{%= dinheiro(final.debito) %}</b></div>
@@ -114,8 +168,9 @@
 		</tbody>
 	</table>
 
+{% } %}
 	<div class="ext-rodape">
-		<div>{%= __("Saldo positivo = valor em dívida. Facturas em rascunho contam como facturadas.") %}</div>
+		<div>{%= por_factura ? __("Facturas em rascunho contam como em dívida.") : __("Saldo positivo = valor em dívida. Facturas em rascunho contam como facturadas.") %}</div>
 		<div>{%= __("Emitido em") %} {%= frappe.datetime.str_to_user(frappe.datetime.get_today()) %}</div>
 	</div>
 </div>

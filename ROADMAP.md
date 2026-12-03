@@ -38,6 +38,9 @@ ideas for later. Tick items as they are finished.
 - [x] Painel do Gestor opens full width
 - [x] **Extrato do Cliente** report: opening balance, every movement with running balance,
       closing balance; prints like a bank statement; "Extrato" button on the Customer form
+- [x] **Central de Pagamentos** (page, based on siges): find invoices, pay one or several of a
+      customer with one Payment Entry (drafts submitted first), submit drafts, remove fines
+      (draft: line deleted; submitted: Journal Entry write-off), receipt opened after paying
 
 ## To check on the server
 
@@ -63,6 +66,9 @@ ideas for later. Tick items as they are finished.
       check it refreshes by itself when the invoices are done
 - [ ] Extrato do Cliente: compare a few customers' balance with the Painel and ERPNext's
       Accounts Receivable (+ drafts); print one to check the layout with the letterhead
+- [ ] Central de Pagamentos: every Mode of Payment needs its account for the company (Modo de
+      Pagamento > Contas); try one payment, one "Submeter e pagar", one fine removal on a draft
+      and on a submitted invoice; check the receipt print format of Payment Entry
 - [ ] Next billing run: check the Impressão is created automatically, with the right período
       and all invoices, and that the print still looks right
 - [ ] Open the **Painel do Gestor** for the last few months and compare the totals with the

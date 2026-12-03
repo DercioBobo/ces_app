@@ -1,10 +1,15 @@
 # Copyright (c) 2026, Dércio Bobo and contributors
 # For license information, please see license.txt
 
-"""Extrato do Cliente: a statement of account, like a bank statement.
+"""Extrato do Cliente: a statement of account. Two views:
 
-Opening balance, then every movement in date order (invoices, credit notes,
-payments, journal entries) with a running balance, then the closing balance.
+- "Por factura" (default, like Extrato de Cliente Simplificado in
+  entre_facturacao): one line per invoice, newest first, with the amount, what
+  was paid, what is still owed and its state (Paga / A vencer / Vencida /
+  Por submeter), a total row and a filter by state.
+- "Movimentos": like a bank statement. Opening balance, then every movement in
+  date order (invoices, credit notes, payments, journal entries) with a running
+  balance, then the closing balance.
 
 - Submitted documents come from the ledger (GL Entry), so cancellations, credit
   notes, refunds and journal entries are all right.
@@ -38,6 +43,9 @@ def execute(filters=None):
 		frappe.throw(_('"De" tem de ser antes de "Até".'))
 
 	cliente = dados_cliente(filters.customer)
+	if (filters.vista or VISTA_FACTURA) == VISTA_FACTURA:
+		return por_factura(filters, inicio, fim, cliente)
+
 	saldo_inicial = saldo_antes(filters.customer, inicio)
 	movimentos = movimentos_de(filters.customer, inicio, fim)
 
@@ -76,6 +84,106 @@ def execute(filters=None):
 		},
 	]
 	return colunas(), linhas, None, None, resumo
+
+
+VISTA_FACTURA = "Por factura"
+PAGA, A_VENCER, VENCIDA, POR_SUBMETER = "Paga", "A vencer", "Vencida", "Por submeter"
+
+
+def por_factura(filters, inicio, fim, cliente):
+	"""One line per invoice (newest first), with paid / owed / state."""
+	hoje = getdate(nowdate())
+	facturas = frappe.db.sql(
+		"""SELECT name, posting_date, due_date, docstatus, grand_total, outstanding_amount, creation
+		FROM `tabSales Invoice`
+		WHERE customer = %s AND docstatus < 2 AND is_return = 0 AND posting_date BETWEEN %s AND %s
+		ORDER BY posting_date DESC, creation DESC""",
+		(filters.customer, inicio, fim),
+		as_dict=True,
+	)
+
+	linhas = []
+	for f in facturas:
+		rascunho = f.docstatus == 0
+		# drafts are owed in full (customers pay after submission); "pago" also covers
+		# credit notes and journal entries allocated to the invoice
+		saldo = flt(f.grand_total) if rascunho else flt(f.outstanding_amount)
+		vencida = f.due_date and getdate(f.due_date) < hoje
+		if saldo <= 0:
+			estado = PAGA
+		elif vencida:
+			estado = VENCIDA
+		elif rascunho:
+			estado = POR_SUBMETER
+		else:
+			estado = A_VENCER
+		linhas.append(
+			frappe._dict(
+				posting_date=f.posting_date,
+				voucher_type="Sales Invoice",
+				documento=f.name,
+				tipo=_("Factura"),
+				rascunho=cint(rascunho),
+				due_date=f.due_date,
+				valor=flt(f.grand_total),
+				pago=flt(f.grand_total) - saldo,
+				saldo=saldo,
+				estado=estado,
+				creation=f.creation,
+			)
+		)
+	descrever(linhas, com_vencimento=False)
+
+	estados = filters.estado
+	if estados:
+		if isinstance(estados, str):
+			estados = frappe.parse_json(estados) if estados.startswith("[") else [estados]
+		linhas = [l for l in linhas if l.estado in estados]
+
+	total = {k: sum(flt(l[k]) for l in linhas) for k in ("valor", "pago", "saldo")}
+	vencido = sum(flt(l.saldo) for l in linhas if l.estado == VENCIDA)
+	if linhas:
+		linhas[0].cliente = cliente
+		linhas.append({"descricao": _("Total"), **total, "negrito": 1, "total": 1, "vencido": vencido})
+	else:
+		linhas = [{"descricao": _("Sem facturas neste período."), "cliente": cliente}]
+
+	# payments not yet allocated to an invoice: credit the customer still has
+	credito = flt(
+		frappe.db.sql(
+			"""SELECT COALESCE(SUM(unallocated_amount), 0) FROM `tabPayment Entry`
+			WHERE docstatus = 1 AND party_type = 'Customer' AND party = %s AND payment_type = 'Receive'""",
+			(filters.customer,),
+		)[0][0]
+	)
+	if credito > 0:
+		linhas.append({"descricao": _("Pagamentos ainda não associados a facturas (crédito do cliente)"), "pago": credito, "negrito": 1, "credito_livre": 1})
+
+	moeda = frappe.defaults.get_global_default("currency")
+	resumo = [
+		{"label": _("Facturado"), "value": total["valor"], "datatype": "Currency", "currency": moeda},
+		{"label": _("Pago"), "value": total["pago"], "datatype": "Currency", "currency": moeda, "indicator": "Green"},
+		{"label": _("Em dívida"), "value": total["saldo"], "datatype": "Currency", "currency": moeda,
+			"indicator": "Red" if total["saldo"] > 0 else "Green"},
+		{"label": _("Vencido"), "value": vencido, "datatype": "Currency", "currency": moeda,
+			"indicator": "Red" if vencido > 0 else "Green"},
+	]
+	if credito > 0:
+		resumo.append({"label": _("Crédito por associar"), "value": credito, "datatype": "Currency", "currency": moeda, "indicator": "Blue"})
+	return colunas_factura(), linhas, None, None, resumo
+
+
+def colunas_factura():
+	return [
+		{"fieldname": "posting_date", "label": _("Data"), "fieldtype": "Date", "width": 100},
+		{"fieldname": "documento", "label": _("Factura"), "fieldtype": "Link", "options": "Sales Invoice", "width": 170},
+		{"fieldname": "descricao", "label": _("Descrição"), "fieldtype": "Data", "width": 300},
+		{"fieldname": "due_date", "label": _("Vencimento"), "fieldtype": "Date", "width": 100},
+		{"fieldname": "valor", "label": _("Valor"), "fieldtype": "Currency", "width": 120},
+		{"fieldname": "pago", "label": _("Pago"), "fieldtype": "Currency", "width": 120},
+		{"fieldname": "saldo", "label": _("Em dívida"), "fieldtype": "Currency", "width": 120},
+		{"fieldname": "estado", "label": _("Estado"), "fieldtype": "Data", "width": 110},
+	]
 
 
 def colunas():
@@ -188,7 +296,7 @@ def movimentos_de(customer, inicio, fim):
 	return movimentos
 
 
-def descrever(movimentos):
+def descrever(movimentos, com_vencimento=True):
 	"""Plain-language description of each line."""
 	config = get_config()
 	itens_consumo = [i for i in (config.item_escalao_1, config.item_escalao_2, config.item_escalao_3) if i]
@@ -261,9 +369,9 @@ def descrever(movimentos):
 					partes.append(_("{0} m³").format(cint(m3[m.documento])))
 				if flt(multas.get(m.documento)):
 					partes.append(_("inclui multa {0}").format(frappe.format_value(multas[m.documento], {"fieldtype": "Currency"})))
-				if f.due_date:
+				if f.due_date and com_vencimento:
 					partes.append(_("vence {0}").format(frappe.format_value(f.due_date, {"fieldtype": "Date"})))
-			if m.rascunho:
+			if m.rascunho and com_vencimento:
 				partes.append(_("por submeter"))
 		elif m.voucher_type == "Payment Entry":
 			p = info_pe.get(m.documento) or frappe._dict()
