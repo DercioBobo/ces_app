@@ -36,6 +36,8 @@ ideas for later. Tick items as they are finished.
 - [x] **Every estimate uses the Consumo Mínimo** (5 m³) from CeS Configuracoes: Leitura em
       Massa, readers' app, reading form; the old "Valor Estimado" (6) setting is hidden
 - [x] Painel do Gestor opens full width
+- [x] **Extrato do Cliente** report: opening balance, every movement with running balance,
+      closing balance; prints like a bank statement; "Extrato" button on the Customer form
 
 ## To check on the server
 
@@ -59,6 +61,8 @@ ideas for later. Tick items as they are finished.
       (Error Log → "Submeter factura com multa" for any that failed)
 - [ ] Next billing run: go through the step panel (processar → adicionar → confirmar e criar),
       check it refreshes by itself when the invoices are done
+- [ ] Extrato do Cliente: compare a few customers' balance with the Painel and ERPNext's
+      Accounts Receivable (+ drafts); print one to check the layout with the letterhead
 - [ ] Next billing run: check the Impressão is created automatically, with the right período
       and all invoices, and that the print still looks right
 - [ ] Open the **Painel do Gestor** for the last few months and compare the totals with the

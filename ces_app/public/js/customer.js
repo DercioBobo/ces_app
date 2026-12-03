@@ -8,6 +8,9 @@ frappe.ui.form.on("Customer", {
 	refresh(frm) {
 		if (frm.is_new()) return;
 		ces_historico.mostrar(frm);
+		frm.add_custom_button(__("Extrato"), () =>
+			frappe.set_route("query-report", "Extrato do Cliente", { customer: frm.doc.name })
+		);
 	},
 });
 

@@ -1,0 +1,121 @@
+{%
+	var linhas = original_data || data;
+	var cliente = (linhas[0] && linhas[0].cliente) || {};
+	var inicial = linhas.length ? linhas[0] : {};
+	var final = linhas.length ? linhas[linhas.length - 1] : {};
+	var movimentos = linhas.slice(1, -1);
+	var empresa = frappe.defaults.get_user_default("company") || frappe.defaults.get_global_default("company") || "";
+	var dinheiro = function (v) { return format_currency(v || 0); };
+	var dia = function (d) { return d ? frappe.datetime.str_to_user(d) : ""; };
+%}
+<style>
+	.ext { font-size: 11px; color: #1f272e; }
+	.ext-topo { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #0b5cad; padding-bottom: 8px; margin-bottom: 14px; }
+	.ext-empresa { font-size: 16px; font-weight: 700; color: #0b5cad; }
+	.ext-titulo { text-align: right; }
+	.ext-titulo h2 { margin: 0; font-size: 18px; letter-spacing: 1px; color: #0b5cad; }
+	.ext-titulo div { color: #6b7280; }
+	.ext-blocos { display: flex; gap: 14px; margin-bottom: 14px; }
+	.ext-bloco { flex: 1; border: 1px solid #d9dee3; border-radius: 6px; padding: 8px 10px; }
+	.ext-bloco h4 { margin: 0 0 4px; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #6b7280; }
+	.ext-bloco .nome { font-size: 13px; font-weight: 700; }
+	.ext-bloco table { font-size: 11px; }
+	.ext-bloco table td { padding: 1px 8px 1px 0; border: 0; }
+	.ext-resumo { display: flex; margin-bottom: 14px; border: 1px solid #d9dee3; border-radius: 6px; overflow: hidden; }
+	.ext-resumo div { flex: 1; padding: 7px 10px; border-right: 1px solid #d9dee3; }
+	.ext-resumo div:last-child { border-right: 0; background: #eef5fc; }
+	.ext-resumo span { display: block; font-size: 9px; text-transform: uppercase; color: #6b7280; letter-spacing: .4px; }
+	.ext-resumo b { font-size: 13px; }
+	table.ext-mov { width: 100%; border-collapse: collapse; font-size: 11px; }
+	table.ext-mov td:first-child { white-space: nowrap; }
+	table.ext-mov th { background: #0b5cad; color: #fff; font-weight: 600; padding: 5px 6px; text-align: left; font-size: 10px; }
+	table.ext-mov td { padding: 4px 6px; border-bottom: 1px solid #e5e8eb; vertical-align: top; }
+	table.ext-mov tr:nth-child(even) td { background: #f7f9fb; }
+	table.ext-mov .num { text-align: right; white-space: nowrap; }
+	table.ext-mov tr.saldo td { background: #eef5fc !important; font-weight: 700; border-top: 1px solid #0b5cad; border-bottom: 1px solid #0b5cad; }
+	.ext-doc { color: #6b7280; font-size: 9.5px; }
+	.ext-rasc { color: #c2620a; font-size: 9.5px; }
+	.ext-rodape { margin-top: 14px; color: #6b7280; font-size: 9.5px; display: flex; justify-content: space-between; }
+</style>
+
+<div class="ext">
+	<div class="ext-topo">
+		<div class="ext-empresa">{%= empresa %}</div>
+		<div class="ext-titulo">
+			<h2>{%= __("EXTRATO DE CONTA") %}</h2>
+			<div>{%= __("Período") %}: {%= dia(filters.from_date) %} — {%= dia(filters.to_date) %}</div>
+		</div>
+	</div>
+
+	<div class="ext-blocos">
+		<div class="ext-bloco">
+			<h4>{%= __("Cliente") %}</h4>
+			<div class="nome">{%= cliente.nome || filters.customer %}</div>
+			<div>{%= cliente.endereco || "" %}</div>
+			{% if (cliente.telefone) { %}<div>{%= __("Tel.") %} {%= cliente.telefone %}</div>{% } %}
+		</div>
+		<div class="ext-bloco">
+			<h4>{%= __("Conta") %}</h4>
+			<table>
+				<tr><td>{%= __("Código do cliente") %}</td><td><b>{%= cliente.codigo || filters.customer %}</b></td></tr>
+				{% if (cliente.contador) { %}<tr><td>{%= __("Nº do contador") %}</td><td><b>{%= cliente.contador %}</b></td></tr>{% } %}
+				{% if (cliente.conta_contrato) { %}<tr><td>{%= __("Conta contrato") %}</td><td><b>{%= cliente.conta_contrato %}</b></td></tr>{% } %}
+				{% if (cliente.unidade) { %}<tr><td>{%= __("Unidade de leitura") %}</td><td><b>{%= cliente.unidade %}</b></td></tr>{% } %}
+			</table>
+		</div>
+	</div>
+
+	<div class="ext-resumo">
+		<div><span>{%= __("Saldo anterior") %}</span><b>{%= dinheiro(inicial.saldo) %}</b></div>
+		<div><span>{%= __("Facturado") %}</span><b>{%= dinheiro(final.debito) %}</b></div>
+		<div><span>{%= __("Pago / créditos") %}</span><b>{%= dinheiro(final.credito) %}</b></div>
+		<div><span>{%= (final.saldo || 0) > 0 ? __("Saldo em dívida") : __("Saldo") %}</span><b>{%= dinheiro(final.saldo) %}</b></div>
+	</div>
+
+	<table class="ext-mov">
+		<thead>
+			<tr>
+				<th style="width: 11%">{%= __("Data") %}</th>
+				<th>{%= __("Descrição") %}</th>
+				<th class="num" style="width: 14%">{%= __("Débito") %}</th>
+				<th class="num" style="width: 14%">{%= __("Crédito") %}</th>
+				<th class="num" style="width: 15%">{%= __("Saldo") %}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr class="saldo">
+				<td>{%= dia(inicial.posting_date) %}</td>
+				<td>{%= __("Saldo anterior") %}</td>
+				<td></td><td></td>
+				<td class="num">{%= dinheiro(inicial.saldo) %}</td>
+			</tr>
+			{% for (var i = 0; i < movimentos.length; i++) { var m = movimentos[i]; %}
+			<tr>
+				<td>{%= dia(m.posting_date) %}</td>
+				<td>
+					<b>{%= m.tipo %}</b> {%= m.descricao && m.descricao !== m.tipo ? "· " + m.descricao : "" %}
+					<div class="ext-doc">{%= m.documento %}{% if (m.rascunho) { %} <span class="ext-rasc">· {%= __("factura ainda não submetida") %}</span>{% } %}</div>
+				</td>
+				<td class="num">{%= m.debito ? dinheiro(m.debito) : "" %}</td>
+				<td class="num">{%= m.credito ? dinheiro(m.credito) : "" %}</td>
+				<td class="num">{%= dinheiro(m.saldo) %}</td>
+			</tr>
+			{% } %}
+			{% if (!movimentos.length) { %}
+			<tr><td colspan="5" style="text-align:center; color:#6b7280; padding: 14px">{%= __("Sem movimentos neste período.") %}</td></tr>
+			{% } %}
+			<tr class="saldo">
+				<td>{%= dia(final.posting_date) %}</td>
+				<td>{%= __("Saldo final") %}</td>
+				<td class="num">{%= dinheiro(final.debito) %}</td>
+				<td class="num">{%= dinheiro(final.credito) %}</td>
+				<td class="num">{%= dinheiro(final.saldo) %}</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<div class="ext-rodape">
+		<div>{%= __("Saldo positivo = valor em dívida. Facturas em rascunho contam como facturadas.") %}</div>
+		<div>{%= __("Emitido em") %} {%= frappe.datetime.str_to_user(frappe.datetime.get_today()) %}</div>
+	</div>
+</div>
