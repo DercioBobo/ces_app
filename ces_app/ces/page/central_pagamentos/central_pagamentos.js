@@ -358,8 +358,18 @@ class CentralPagamentos {
 				if (!r) return;
 				d.hide();
 				if (r.print_url) {
-					frappe.show_alert({ message: __("Pagamento {0} registado.", [r.payment_entry]), indicator: "green" }, 6);
-					window.open(r.print_url, "_blank");
+					// most of the time no receipt is printed: only on request
+					const p = new frappe.ui.Dialog({
+						title: __("Pagamento registado"),
+						fields: [{ fieldtype: "HTML", fieldname: "msg", options:
+							`<p>${__("Pagamento {0} de {1} registado.", [`<b>${frappe.utils.escape_html(r.payment_entry)}</b>`, format_currency(v.valor)])}</p>
+							<p class="text-muted">${__("Quer imprimir o recibo?")}</p>` }],
+						primary_action_label: __("Imprimir recibo"),
+						primary_action: () => { p.hide(); window.open(r.print_url, "_blank"); },
+						secondary_action_label: __("Não"),
+						secondary_action: () => p.hide(),
+					});
+					p.show();
 				} else {
 					frappe.show_alert({ message: __("Multa removida. Nada mais a pagar."), indicator: "green" });
 				}
